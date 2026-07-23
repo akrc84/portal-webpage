@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Everything deploys flat into /htdocs/ from PhP/.
+      # Everything deploys flat into portal.my-board.org/htdocs/ from PhP/.
       - name: Prepare deployment structure
         run: |
           mkdir -p deploy
@@ -27,7 +27,7 @@ jobs:
           username: if0_41752258
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./deploy/
-          server-dir: /htdocs/
+          server-dir: /portal.my-board.org/htdocs/
           exclude: |
             **/.git*
             **/.git*/**
@@ -45,7 +45,7 @@ jobs:
           username: if0_41752258
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./deploy/
-          server-dir: /htdocs/
+          server-dir: /portal.my-board.org/htdocs/
           exclude: |
             **/.git*
             **/.git*/**
