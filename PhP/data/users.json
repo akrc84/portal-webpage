@@ -1,0 +1,10 @@
+{
+    "admin": {
+        "password_hash": "$2y$10$xKGfyVcr2Up6ecMnwx\/2qO6tzEayQpt0Gx7To78mx\/mkcCs.VwbT6",
+        "role": "Admin"
+    },
+    "kekec": {
+        "password_hash": "$2y$10$xjwBb8F9dmfmDijVku01t.GYkwiKs9CG5R.0XDUKbBqNxq8JMF8jq",
+        "role": "Player"
+    }
+}

@@ -1,0 +1,163 @@
+/* ── Ember particle generator ───────────────────────────────── */
+(function spawnEmbers() {
+  // Dash re-renders, so wait for the DOM element to exist
+  function init() {
+    var container = document.getElementById('embers');
+    if (!container) { setTimeout(init, 200); return; }
+
+    var count = 28;
+    for (var i = 0; i < count; i++) {
+      var el = document.createElement('div');
+      el.className = 'ember';
+      var side = Math.random() < 0.5;
+      el.style.left = side
+        ? (Math.random() * 18) + '%'
+        : (78 + Math.random() * 18) + '%';
+      el.style.animationDuration = (6 + Math.random() * 8) + 's';
+      el.style.animationDelay    = (Math.random() * 10) + 's';
+      var size = (2 + Math.random() * 3) + 'px';
+      el.style.width  = size;
+      el.style.height = size;
+      var hue = 185 + Math.random() * 15;
+      var lit = 55 + Math.random() * 20;
+      el.style.background  = 'hsl(' + hue + ',100%,' + lit + '%)';
+      el.style.boxShadow   = '0 0 6px 2px hsl(' + hue + ',100%,60%)';
+      container.appendChild(el);
+    }
+  }
+  init();
+})();
+
+/* ── Nav active link on scroll ──────────────────────────────── */
+(function navScroll() {
+  function init() {
+    var sections = document.querySelectorAll('section[id]');
+    var navLinks = document.querySelectorAll('#main-nav a[href^="#"]');
+    if (!sections.length || !navLinks.length) { setTimeout(init, 300); return; }
+
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function(a) { a.classList.remove('active'); });
+          var active = document.querySelector('#main-nav a[href="#' + entry.target.id + '"]');
+          if (active) active.classList.add('active');
+        }
+      });
+    }, { threshold: 0.35 });
+
+    sections.forEach(function(s) { observer.observe(s); });
+  }
+  init();
+})();
+
+/* ── Confirm before submitting destructive forms (event delete, etc.) ─ */
+(function confirmDeleteForms() {
+  document.addEventListener('submit', function(e) {
+    var form = e.target;
+    if (form.classList && form.classList.contains('js-confirm')) {
+      var msg = form.getAttribute('data-confirm') || 'Are you sure?';
+      if (!window.confirm(msg)) {
+        e.preventDefault();
+      }
+    }
+  });
+})();
+
+/* ── Manage page tabs: links work with plain reloads, JS makes them instant ─ */
+(function manageTabs() {
+  var root = document.querySelector('.manage-tabs');
+  if (!root) return;
+  var links = root.querySelectorAll('.manage-tab-btn');
+  var panels = root.querySelectorAll('.manage-tab-panel');
+
+  links.forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var target = link.getAttribute('data-tab-target');
+      if (!target) return;
+      e.preventDefault();
+      links.forEach(function(l) { l.classList.toggle('active', l === link); });
+      panels.forEach(function(p) { p.classList.toggle('active', p.getAttribute('data-tab-panel') === target); });
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', link.getAttribute('href'));
+      }
+    });
+  });
+})();
+
+/* ── Library search: instant filter as you type; the plain GET form still
+   works without JS (submit/Enter reloads with server-side filtering) ─ */
+(function librarySearch() {
+  var input = document.getElementById('library-search');
+  var grid = document.querySelector('#library .card-grid');
+  if (!input || !grid) return;
+
+  var cards = grid.querySelectorAll('.library-card');
+  var noResults = document.getElementById('library-no-results');
+
+  function filter() {
+    var q = input.value.trim().toLowerCase();
+    var visibleCount = 0;
+    cards.forEach(function(card) {
+      var title = card.querySelector('.card-title');
+      var text = card.querySelector('.card-text');
+      var haystack = ((title ? title.textContent : '') + ' ' + (text ? text.textContent : '')).toLowerCase();
+      var match = q === '' || haystack.indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleCount++;
+    });
+    if (noResults) {
+      noResults.style.display = visibleCount === 0 ? '' : 'none';
+    }
+  }
+
+  input.addEventListener('input', filter);
+})();
+
+/* ── Calendar day click → create-event popup, prefilled with that date ─ */
+(function eventCreateModal() {
+  var modal = document.getElementById('event-create-modal');
+  var grid = document.querySelector('.cal-grid');
+  if (!modal || !grid) return;
+
+  var dateInput = document.getElementById('popup-event-date');
+  var closeBtn = document.getElementById('event-create-close');
+
+  function openModal(dateStr) {
+    if (dateInput && dateStr) dateInput.value = dateStr;
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  grid.querySelectorAll('.cal-cell[data-date]').forEach(function(cell) {
+    cell.classList.add('cal-cell-clickable');
+  });
+
+  grid.addEventListener('click', function(e) {
+    if (e.target.closest('.cal-event-pill')) return; // let the pill link navigate normally
+    var cell = e.target.closest('.cal-cell[data-date]');
+    if (!cell) return;
+    openModal(cell.getAttribute('data-date'));
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', function(e) {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+})();
+
+/* ── Date inputs: open the picker no matter where the field is clicked ─ */
+(function dateInputFullClick() {
+  document.addEventListener('click', function(e) {
+    var input = e.target.closest && e.target.closest('input[type="date"]');
+    if (input && typeof input.showPicker === 'function') {
+      try { input.showPicker(); } catch (err) { /* picker already open, etc. */ }
+    }
+  });
+})();

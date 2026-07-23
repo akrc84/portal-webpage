@@ -1,0 +1,38 @@
+[
+    {
+        "title": "Vaessen",
+        "type": "game",
+        "description": "Nordic RP",
+        "reserved_by": null,
+        "reserved_at": null,
+        "approved_by": null,
+        "approved_at": null
+    },
+    {
+        "title": "Wicked ones",
+        "type": "game",
+        "description": "Evil dungeon RPG",
+        "reserved_by": null,
+        "reserved_at": null,
+        "approved_by": null,
+        "approved_at": null
+    },
+    {
+        "title": "Wicked twoes",
+        "type": "game",
+        "description": "Evil dungeon RPG pt.2",
+        "reserved_by": null,
+        "reserved_at": null,
+        "approved_by": null,
+        "approved_at": null
+    },
+    {
+        "title": "Dune",
+        "type": "book",
+        "description": "OG Grimdark",
+        "reserved_by": null,
+        "reserved_at": null,
+        "approved_by": null,
+        "approved_at": null
+    }
+]

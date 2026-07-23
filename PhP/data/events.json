@@ -1,0 +1,60 @@
+[
+    {
+        "date": "2026-07-23",
+        "day": "23",
+        "month": "Jul",
+        "name": "MR levega stopala",
+        "detail": "MB \/ 19:00",
+        "description": "na napotnico"
+    },
+    {
+        "date": "2026-07-15",
+        "day": "15",
+        "month": "Jul",
+        "name": "amulet",
+        "detail": "MB \/ 22:00",
+        "description": "swa"
+    },
+    {
+        "date": "2026-07-15",
+        "day": "15",
+        "month": "Jul",
+        "name": "amulet",
+        "detail": "MB \/ 22:00",
+        "description": "swa"
+    },
+    {
+        "date": "2026-07-15",
+        "day": "15",
+        "month": "Jul",
+        "name": "amulet",
+        "detail": "MB \/ 22:00",
+        "description": "swa",
+        "applicants": [
+            {
+                "username": "admin",
+                "applied_at": "2026-07-21 16:06",
+                "confirmed": false,
+                "confirmed_by": null,
+                "confirmed_at": null
+            }
+        ]
+    },
+    {
+        "date": "2026-07-15",
+        "day": "15",
+        "month": "Jul",
+        "name": "amulet",
+        "detail": "MB \/ 22:00",
+        "description": "swa",
+        "applicants": [
+            {
+                "username": "admin",
+                "applied_at": "2026-07-21 13:58",
+                "confirmed": true,
+                "confirmed_by": "admin",
+                "confirmed_at": "2026-07-21 13:58"
+            }
+        ]
+    }
+]
