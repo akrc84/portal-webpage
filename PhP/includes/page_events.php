@@ -24,10 +24,18 @@ foreach ($all_stored_events as $i => $ev) {
     }
     if (substr($ev['date'], 0, 7) === $month_param) {
         $day_num = (int)substr($ev['date'], 8, 2);
-        $events_by_day[$day_num][$i] = $ev['name'];
+        $events_by_day[$day_num][$i] = $ev;
         $month_events[$i] = $ev;
     }
 }
+
+// Newest first (top-left in the card grid); uasort/krsort keep the original
+// stored index as the key, since edit/delete/apply forms rely on it.
+uasort($month_events, fn($a, $b) => strcmp(
+    ($b['date'] ?? '') . ($b['hour'] ?? ''),
+    ($a['date'] ?? '') . ($a['hour'] ?? '')
+));
+krsort($undated_events);
 
 $today_str = date('Y-m-d');
 
@@ -57,7 +65,7 @@ $event_game_items = array_filter(load_library_items(), fn($it) => ($it['type'] ?
                 <p class="library-empty-note"><?= h($t['events_click_to_create']) ?></p>
             <?php endif; ?>
 
-            <?= calendar_grid($cal_year, $cal_month, $events_by_day, $t['weekday_labels'], $today_str) ?>
+            <?= calendar_grid($cal_year, $cal_month, $events_by_day, $t['weekday_labels'], $today_str, $username, $role) ?>
 
             <h3 class="card-title" style="margin-top:2.5rem;text-align:center;"><?= h($month_label) ?></h3>
             <?= render_events_detail_list($month_events, $t, $username, $role, $t['events_no_this_month']) ?>
@@ -73,9 +81,10 @@ $event_game_items = array_filter(load_library_items(), fn($it) => ($it['type'] ?
     <div id="event-create-modal" class="modal-overlay" aria-hidden="true">
         <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="event-create-heading">
             <button type="button" class="modal-close" id="event-create-close" aria-label="<?= h($t['modal_close']) ?>">&times;</button>
-            <h3 class="card-title" id="event-create-heading"><?= h($t['create_event_title']) ?></h3>
-            <form method="post" action="index.php?page=events&amp;month=<?= h($month_param) ?>" style="display:grid;gap:1rem;margin-top:1rem;">
-                <input type="hidden" name="action" value="add_event">
+            <h3 class="card-title" id="event-create-heading" data-title-edit="<?= h($t['event_edit_title']) ?>"><?= h($t['create_event_title']) ?></h3>
+            <form method="post" action="index.php?page=events&amp;month=<?= h($month_param) ?>" id="popup-event-form" style="display:grid;gap:1rem;margin-top:1rem;">
+                <input type="hidden" id="popup-event-action" name="action" value="add_event">
+                <input type="hidden" id="popup-event-index" name="event_index" value="">
                 <div>
                     <label class="rune-label" for="popup-event-date"><?= h($t['event_date_label']) ?></label>
                     <input class="rune-input" type="date" id="popup-event-date" name="date" min="<?= h(date('Y-m-d')) ?>">
@@ -87,12 +96,14 @@ $event_game_items = array_filter(load_library_items(), fn($it) => ($it['type'] ?
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
                     <div>
                         <label class="rune-label" for="popup-event-hour"><?= h($t['event_hour_label']) ?></label>
-                        <select class="rune-select" id="popup-event-hour" name="hour"
-                                style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">
+                        <input class="rune-input" type="text" id="popup-event-hour" name="hour" list="popup-event-hour-options"
+                               pattern="([01]\d|2[0-3]):[0-5]\d" maxlength="5" placeholder="HH:MM" title="<?= h($t['event_hour_label']) ?>: HH:MM"
+                               style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">
+                        <datalist id="popup-event-hour-options">
                             <?php foreach ($event_hour_options as $hour_opt): ?>
-                                <option value="<?= h($hour_opt) ?>"><?= h($hour_opt) ?></option>
+                                <option value="<?= h($hour_opt) ?>"></option>
                             <?php endforeach; ?>
-                        </select>
+                        </datalist>
                     </div>
                     <div>
                         <label class="rune-label" for="popup-event-table"><?= h($t['event_table_label']) ?></label>
@@ -132,8 +143,12 @@ $event_game_items = array_filter(load_library_items(), fn($it) => ($it['type'] ?
                     <input type="checkbox" id="popup-event-is-public" name="is_public" value="1" checked>
                     <label class="rune-label" for="popup-event-is-public"><?= h($t['event_public_label']) ?></label>
                 </div>
+                <div class="checkbox-row" id="popup-event-signup-row">
+                    <input type="checkbox" id="popup-event-sign-me-up" name="sign_me_up" value="1" checked>
+                    <label class="rune-label" for="popup-event-sign-me-up"><?= h($t['event_signup_me_label']) ?></label>
+                </div>
                 <div style="text-align:center;">
-                    <button type="submit" class="btn-primary"><?= h($t['event_add_button']) ?></button>
+                    <button type="submit" class="btn-primary" id="popup-event-submit-btn" data-label-edit="<?= h($t['event_save_button']) ?>"><?= h($t['event_add_button']) ?></button>
                 </div>
             </form>
         </div>

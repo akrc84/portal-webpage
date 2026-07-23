@@ -32,9 +32,9 @@ if (!isset($TXT[$lang])) {
 }
 $t = $TXT[$lang];
 
-$page = $_GET['page'] ?? 'home';
+$page = $_GET['page'] ?? 'events';
 if (!in_array($page, ['home', 'login', 'manage', 'library', 'events'], true)) {
-    $page = 'home';
+    $page = 'events';
 }
 
 $username = $_SESSION['username'] ?? null;
@@ -91,78 +91,90 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'signu
     }
 }
 
-// ── POST: create event (GM/Admin) — from the Manage form or the calendar popup ──
+// Shared by add_event/edit_event: pulls the calendar popup's fields out of
+// $_POST and composes 'detail' from hour+table when both are present.
+function parse_event_post($t, $lang, $MONTH_ABBR) {
+    $date = trim($_POST['date'] ?? '');
+    $name = trim($_POST['name'] ?? '');
+    $description = trim($_POST['description'] ?? '');
+    $date_parts = [];
+    $date_valid = preg_match('/^\d{4}-(\d{2})-(\d{2})$/', $date, $date_parts) === 1;
+
+    $hour = trim($_POST['hour'] ?? '');
+    $hour_valid = $hour === '' || preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hour) === 1;
+    $table = trim($_POST['table'] ?? '');
+    $game = '';
+    if (($_POST['library_item_index'] ?? '') !== '') {
+        $game_items = load_library_items();
+        $game_idx = (int)$_POST['library_item_index'];
+        if (isset($game_items[$game_idx]) && ($game_items[$game_idx]['type'] ?? '') === 'game') {
+            $game = $game_items[$game_idx]['title'] ?? '';
+        }
+    }
+    if ($name === '' && $game !== '') {
+        $name = $game;
+    }
+    if ($hour !== '' && $table !== '') {
+        $detail = sprintf($t['event_table_hour_detail'], $table, $hour);
+    } else {
+        $detail = trim($_POST['detail'] ?? '');
+    }
+
+    $max_players_raw = trim($_POST['max_players'] ?? '');
+    $max_players = ($max_players_raw !== '' && (int)$max_players_raw > 0) ? (int)$max_players_raw : null;
+    $is_public = isset($_POST['is_public']);
+
+    return [
+        'valid' => $date_valid && $hour_valid && $name !== '' && $detail !== '' && $description !== '',
+        'date' => $date,
+        'day' => $date_valid ? $date_parts[2] : null,
+        'month' => $date_valid ? ($MONTH_ABBR[$lang][$date_parts[1]] ?? $date_parts[1]) : null,
+        'name' => $name, 'detail' => $detail, 'description' => $description,
+        'hour' => $hour, 'table' => $table, 'game' => $game,
+        'max_players' => $max_players, 'is_public' => $is_public,
+    ];
+}
+
+// ── POST: create event (GM/Admin) — from the calendar popup ─────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_event') {
     if (can_create_events($role)) {
-        $date = trim($_POST['date'] ?? '');
-        $name = trim($_POST['name'] ?? '');
-        $description = trim($_POST['description'] ?? '');
-        $date_parts = [];
-        $date_valid = preg_match('/^\d{4}-(\d{2})-(\d{2})$/', $date, $date_parts) === 1;
-
-        // The calendar popup submits hour + table (composed into detail) and an
-        // optional library game; the classic Manage form submits detail directly.
-        $hour = trim($_POST['hour'] ?? '');
-        $table = trim($_POST['table'] ?? '');
-        $game = '';
-        if (($_POST['library_item_index'] ?? '') !== '') {
-            $game_items = load_library_items();
-            $game_idx = (int)$_POST['library_item_index'];
-            if (isset($game_items[$game_idx]) && ($game_items[$game_idx]['type'] ?? '') === 'game') {
-                $game = $game_items[$game_idx]['title'] ?? '';
-            }
-        }
-        if ($name === '' && $game !== '') {
-            $name = $game;
-        }
-        if ($hour !== '' && $table !== '') {
-            $detail = sprintf($t['event_table_hour_detail'], $table, $hour);
-        } else {
-            $detail = trim($_POST['detail'] ?? '');
-        }
-
-        $max_players_raw = trim($_POST['max_players'] ?? '');
-        $max_players = ($max_players_raw !== '' && (int)$max_players_raw > 0) ? (int)$max_players_raw : null;
-        $is_public = isset($_POST['is_public']);
-
-        if (!$date_valid || $name === '' || $detail === '' || $description === '') {
+        $ev = parse_event_post($t, $lang, $MONTH_ABBR);
+        if (!$ev['valid']) {
             $event_status = $t['event_missing_fields'];
         } else {
-            $day = $date_parts[2];
-            $month = $MONTH_ABBR[$lang][$date_parts[1]] ?? $date_parts[1];
-            add_dynamic_event($date, $day, $month, $name, $detail, $description, $hour, $table, $game, $max_players, $is_public);
+            $updated_events = add_dynamic_event($ev['date'], $ev['day'], $ev['month'], $ev['name'], $ev['detail'], $ev['description'], $ev['hour'], $ev['table'], $ev['game'], $ev['max_players'], $ev['is_public'], $username);
+            if (isset($_POST['sign_me_up'])) {
+                apply_to_event(count($updated_events) - 1, $username);
+            }
             $event_status = $t['event_added'];
         }
     }
 }
 
-// ── POST: edit an existing event (GM/Admin) ─────────────────────────────────
+// ── POST: edit an event (Admin, or the GM who created it) — same popup, edit mode ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit_event') {
-    if (can_create_events($role)) {
-        $index = (int)($_POST['event_index'] ?? -1);
-        $date = trim($_POST['date'] ?? '');
-        $name = trim($_POST['name'] ?? '');
-        $detail = trim($_POST['detail'] ?? '');
-        $description = trim($_POST['description'] ?? '');
-        $date_parts = [];
-        $date_valid = preg_match('/^\d{4}-(\d{2})-(\d{2})$/', $date, $date_parts) === 1;
-        if (!$date_valid || $name === '' || $detail === '' || $description === '') {
+    $index = (int)($_POST['event_index'] ?? -1);
+    $target_event = load_dynamic_events()[$index] ?? null;
+    if ($target_event && can_manage_own_event($target_event, $username, $role)) {
+        $ev = parse_event_post($t, $lang, $MONTH_ABBR);
+        if (!$ev['valid']) {
             $event_status = $t['event_missing_fields'];
         } else {
-            $day = $date_parts[2];
-            $month = $MONTH_ABBR[$lang][$date_parts[1]] ?? $date_parts[1];
-            update_dynamic_event($index, $date, $day, $month, $name, $detail, $description);
+            update_dynamic_event($index, $ev['date'], $ev['day'], $ev['month'], $ev['name'], $ev['detail'], $ev['description'], $ev['hour'], $ev['table'], $ev['game'], $ev['max_players'], $ev['is_public']);
             $event_status = $t['event_updated'];
         }
     }
 }
 
-// ── POST: delete an existing event (GM/Admin) ───────────────────────────────
+// ── POST: delete an existing event (Admin, or the GM who created it) ────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_event') {
     if (can_create_events($role)) {
         $index = (int)($_POST['event_index'] ?? -1);
-        delete_dynamic_event($index);
-        $event_status = $t['event_deleted'];
+        $target_event = load_dynamic_events()[$index] ?? null;
+        if ($target_event && can_manage_own_event($target_event, $username, $role)) {
+            delete_dynamic_event($index);
+            $event_status = $t['event_deleted'];
+        }
     }
 }
 
@@ -173,6 +185,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'apply
         $events_page_status = apply_to_event($index, $username)
             ? $t['event_apply_success']
             : $t['event_apply_error'];
+    }
+}
+
+// ── POST: withdraw your own application from an event ───────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'withdraw_from_event') {
+    if ($username) {
+        $index = (int)($_POST['event_index'] ?? -1);
+        if (withdraw_from_event($index, $username)) {
+            $events_page_status = $t['event_withdrawn'];
+        }
     }
 }
 

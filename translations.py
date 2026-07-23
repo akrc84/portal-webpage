@@ -96,7 +96,6 @@ TXT = {
         "event_add_button": "Post Event",
         "event_missing_fields": "Please fill in all fields before posting.",
         "event_added": "Event posted to the calendar.",
-        "dynamic_events_title": "Events You've Posted",
         "no_dynamic_events": "No events posted yet.",
         "users_title": "Manage Members",
         "username_col": "Username",
@@ -203,7 +202,6 @@ TXT = {
         "event_add_button": "Objavi dogodek",
         "event_missing_fields": "Prosimo, izpolni vsa polja pred objavo.",
         "event_added": "Dogodek je bil objavljen na koledarju.",
-        "dynamic_events_title": "Dogodki, ki si jih objavil",
         "no_dynamic_events": "Še ni objavljenih dogodkov.",
         "users_title": "Upravljanje članov",
         "username_col": "Uporabniško ime",
@@ -224,7 +222,7 @@ TXT = {
 # ── Role display labels (stored role values stay "Player" / "GM" / "Admin") ──
 ROLE_LABELS = {
     "en": {"Player": "Player", "GM": "GM", "Admin": "Admin"},
-    "sl": {"Player": "Igralec", "GM": "VI", "Admin": "Skrbnik"},
+    "sl": {"Player": "Igralec", "GM": "GM", "Admin": "Skrbnik"},
 }
 
 # ── Translated content data ───────────────────────────────────────────────────

@@ -21,7 +21,7 @@ function load_dynamic_events() {
     return $data ?: [];
 }
 
-function add_dynamic_event($date, $day, $month, $name, $detail, $description = '', $hour = '', $table = '', $game = '', $max_players = null, $is_public = true) {
+function add_dynamic_event($date, $day, $month, $name, $detail, $description = '', $hour = '', $table = '', $game = '', $max_players = null, $is_public = true, $created_by = null) {
     $dir = dirname(EVENTS_FILE);
     if (!is_dir($dir)) {
         mkdir($dir, 0770, true);
@@ -32,7 +32,7 @@ function add_dynamic_event($date, $day, $month, $name, $detail, $description = '
     $events[] = [
         'date' => $date, 'day' => $day, 'month' => $month, 'name' => $name, 'detail' => $detail,
         'description' => $description, 'hour' => $hour, 'table' => $table, 'game' => $game,
-        'max_players' => $max_players, 'is_public' => $is_public, 'applicants' => [],
+        'max_players' => $max_players, 'is_public' => $is_public, 'applicants' => [], 'created_by' => $created_by,
     ];
     ftruncate($fh, 0);
     rewind($fh);
@@ -42,8 +42,8 @@ function add_dynamic_event($date, $day, $month, $name, $detail, $description = '
     return $events;
 }
 
-/** $index is the event's position in the stored list (see load_dynamic_events()). Leaves applicants untouched. */
-function update_dynamic_event($index, $date, $day, $month, $name, $detail, $description) {
+/** $index is the event's position in the stored list (see load_dynamic_events()). Leaves applicants/created_by untouched. */
+function update_dynamic_event($index, $date, $day, $month, $name, $detail, $description, $hour = '', $table = '', $game = '', $max_players = null, $is_public = true) {
     $fh = fopen(EVENTS_FILE, 'c+');
     flock($fh, LOCK_EX);
     $events = json_decode(stream_get_contents($fh), true) ?: [];
@@ -54,6 +54,11 @@ function update_dynamic_event($index, $date, $day, $month, $name, $detail, $desc
         $events[$index]['name'] = $name;
         $events[$index]['detail'] = $detail;
         $events[$index]['description'] = $description;
+        $events[$index]['hour'] = $hour;
+        $events[$index]['table'] = $table;
+        $events[$index]['game'] = $game;
+        $events[$index]['max_players'] = $max_players;
+        $events[$index]['is_public'] = $is_public;
     }
     ftruncate($fh, 0);
     rewind($fh);
@@ -63,7 +68,12 @@ function update_dynamic_event($index, $date, $day, $month, $name, $detail, $desc
     return $events;
 }
 
-/** Returns true if the application was recorded, false if already applied or the event doesn't exist. */
+/**
+ * Returns true if the application was recorded; false if already applied, the
+ * event doesn't exist, or the event is already at its max_players capacity.
+ * The event's own creator is auto-confirmed on apply, as long as confirmed
+ * seats aren't already full.
+ */
 function apply_to_event($index, $username) {
     $fh = fopen(EVENTS_FILE, 'c+');
     flock($fh, LOCK_EX);
@@ -71,24 +81,54 @@ function apply_to_event($index, $username) {
     $ok = false;
     if (isset($events[$index])) {
         $applicants = $events[$index]['applicants'] ?? [];
+        $max_players = $events[$index]['max_players'] ?? null;
         $already = false;
+        $confirmed_count = 0;
         foreach ($applicants as $a) {
             if (($a['username'] ?? null) === $username) {
                 $already = true;
-                break;
+            }
+            if (!empty($a['confirmed'])) {
+                $confirmed_count++;
             }
         }
-        if (!$already) {
+        $is_full = $max_players !== null && count($applicants) >= $max_players;
+        if (!$already && !$is_full) {
+            $is_owner = ($events[$index]['created_by'] ?? null) === $username;
+            $auto_confirm = $is_owner && ($max_players === null || $confirmed_count < $max_players);
+            $now = date('Y-m-d H:i');
             $applicants[] = [
                 'username' => $username,
-                'applied_at' => date('Y-m-d H:i'),
-                'confirmed' => false,
-                'confirmed_by' => null,
-                'confirmed_at' => null,
+                'applied_at' => $now,
+                'confirmed' => $auto_confirm,
+                'confirmed_by' => $auto_confirm ? $username : null,
+                'confirmed_at' => $auto_confirm ? $now : null,
             ];
             $events[$index]['applicants'] = $applicants;
             $ok = true;
         }
+    }
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, json_encode($events, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $ok;
+}
+
+/** Returns true if the user's own application was found on the event and removed. */
+function withdraw_from_event($index, $username) {
+    $fh = fopen(EVENTS_FILE, 'c+');
+    flock($fh, LOCK_EX);
+    $events = json_decode(stream_get_contents($fh), true) ?: [];
+    $ok = false;
+    if (isset($events[$index]['applicants']) && is_array($events[$index]['applicants'])) {
+        $before = count($events[$index]['applicants']);
+        $events[$index]['applicants'] = array_values(array_filter(
+            $events[$index]['applicants'],
+            fn($a) => ($a['username'] ?? null) !== $username
+        ));
+        $ok = count($events[$index]['applicants']) < $before;
     }
     ftruncate($fh, 0);
     rewind($fh);

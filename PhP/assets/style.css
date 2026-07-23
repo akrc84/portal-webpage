@@ -599,22 +599,24 @@ body {
   font-style: italic;
 }
 
-/* ── Editable dynamic-event rows (GM/Admin) ────────────────────── */
+/* ── Read-only dynamic-event rows (GM/Admin) ─────────────────────── */
 .event-manage-row {
   display: grid;
-  gap: .6rem;
+  gap: .5rem;
   padding: 1.2rem 0;
-  border-bottom: 1px solid rgba(107,15,15,.15);
+  border-bottom: 1px solid rgba(150,20,20,.25);
 }
-.event-manage-row .event-edit-fields {
-  display: grid;
-  grid-template-columns: 150px 1fr 1fr;
-  gap: .6rem;
-  align-items: start;
+.event-manage-row:last-child {
+  border-bottom: none;
 }
-.event-manage-row .event-edit-fields textarea {
-  grid-column: 1 / -1;
-  min-height: 60px;
+.event-manage-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.event-manage-detail {
+  margin: 0;
 }
 .event-manage-actions {
   display: flex;
@@ -628,6 +630,10 @@ body {
   font-size: .72rem;
 }
 .event-delete-btn {
+  margin-left: 0;
+  padding: .5rem 1.2rem;
+  font-size: .72rem;
+  flex-shrink: 0;
   border-color: var(--ember);
   color: var(--ember);
 }
@@ -648,7 +654,6 @@ body {
 }
 
 @media (max-width: 560px) {
-  .event-manage-row .event-edit-fields,
   .event-manage-row .library-edit-fields { grid-template-columns: 1fr; }
   .user-row { grid-template-columns: 1fr; gap: .4rem; }
 }
@@ -799,6 +804,12 @@ body {
 
 .cal-cell-clickable { cursor: pointer; transition: background .2s; }
 .cal-cell-clickable:hover { background: rgba(201,162,39,.12); }
+
+.event-detail-card-editable { cursor: pointer; }
+.event-detail-card-editable:hover { border-color: var(--gold-light); }
+.event-detail-card-editable form,
+.event-detail-card-editable button,
+.event-detail-card-editable a { cursor: auto; }
 
 @media (max-width: 640px) {
   .cal-cell { min-height: 56px; }

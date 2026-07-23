@@ -13,27 +13,11 @@
         "month": "Jul",
         "name": "amulet",
         "detail": "MB \/ 22:00",
-        "description": "swa"
-    },
-    {
-        "date": "2026-07-15",
-        "day": "15",
-        "month": "Jul",
-        "name": "amulet",
-        "detail": "MB \/ 22:00",
-        "description": "swa"
-    },
-    {
-        "date": "2026-07-15",
-        "day": "15",
-        "month": "Jul",
-        "name": "amulet",
-        "detail": "MB \/ 22:00",
         "description": "swa",
         "applicants": [
             {
                 "username": "admin",
-                "applied_at": "2026-07-21 16:06",
+                "applied_at": "2026-07-23 07:09",
                 "confirmed": false,
                 "confirmed_by": null,
                 "confirmed_at": null
@@ -46,6 +30,31 @@
         "month": "Jul",
         "name": "amulet",
         "detail": "MB \/ 22:00",
+        "description": "swa"
+    },
+    {
+        "date": "2026-07-15",
+        "day": "15",
+        "month": "Jul",
+        "name": "amulet",
+        "detail": "MB \/ 22:00",
+        "description": "swa",
+        "applicants": [
+            {
+                "username": "admin",
+                "applied_at": "2026-07-23 08:04",
+                "confirmed": false,
+                "confirmed_by": null,
+                "confirmed_at": null
+            }
+        ]
+    },
+    {
+        "date": "2026-07-31",
+        "day": "31",
+        "month": "jul",
+        "name": "amulet",
+        "detail": "Miza 1 — 13:00",
         "description": "swa",
         "applicants": [
             {
@@ -55,6 +64,49 @@
                 "confirmed_by": "admin",
                 "confirmed_at": "2026-07-21 13:58"
             }
-        ]
+        ],
+        "hour": "13:00",
+        "table": "1",
+        "game": "",
+        "max_players": null,
+        "is_public": true
+    },
+    {
+        "date": "2026-07-25",
+        "day": "25",
+        "month": "jul",
+        "name": "Test Conquest game",
+        "detail": "Miza 2 — 13:00",
+        "description": "UC is going DOWN!",
+        "hour": "13:00",
+        "table": "2",
+        "game": "",
+        "max_players": 2,
+        "is_public": false,
+        "applicants": [],
+        "created_by": "admin"
+    },
+    {
+        "date": "2026-07-30",
+        "day": "30",
+        "month": "jul",
+        "name": "7 wonders",
+        "detail": "Miza 1 — 10:20",
+        "description": "s",
+        "hour": "10:20",
+        "table": "1",
+        "game": "",
+        "max_players": 7,
+        "is_public": true,
+        "applicants": [
+            {
+                "username": "niap",
+                "applied_at": "2026-07-23 08:12",
+                "confirmed": true,
+                "confirmed_by": "niap",
+                "confirmed_at": "2026-07-23 08:12"
+            }
+        ],
+        "created_by": "niap"
     }
 ]
