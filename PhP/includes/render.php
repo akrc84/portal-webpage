@@ -29,8 +29,27 @@ function event_item($ev) {
         . '</li>';
 }
 
-/** $events_by_day maps day-number => [original event index => event name]. */
-function calendar_grid($year, $month, $events_by_day, $weekday_labels, $today_str) {
+/** Whether $username/$role may edit or delete this dynamic event (Admin, or the GM who created it). */
+function can_manage_own_event($ev, $username, $role) {
+    return $role === 'Admin' || ($ev['created_by'] ?? null) === $username;
+}
+
+/** data-* attributes carrying an event's editable fields, read by script.js to populate the edit popup. */
+function event_edit_data_attrs($ev, $i) {
+    $is_public = array_key_exists('is_public', $ev) ? (bool)$ev['is_public'] : true;
+    return ' data-event-index="' . h($i) . '"'
+        . ' data-event-date="' . h($ev['date'] ?? '') . '"'
+        . ' data-event-name="' . h($ev['name'] ?? '') . '"'
+        . ' data-event-hour="' . h($ev['hour'] ?? '') . '"'
+        . ' data-event-table="' . h($ev['table'] ?? '') . '"'
+        . ' data-event-description="' . h($ev['description'] ?? '') . '"'
+        . ' data-event-max-players="' . h($ev['max_players'] ?? '') . '"'
+        . ' data-event-is-public="' . ($is_public ? '1' : '0') . '"'
+        . ' data-event-game="' . h($ev['game'] ?? '') . '"';
+}
+
+/** $events_by_day maps day-number => [original event index => event array]. */
+function calendar_grid($year, $month, $events_by_day, $weekday_labels, $today_str, $username, $role) {
     $first_ts = mktime(0, 0, 0, $month, 1, $year);
     $days_in_month = (int)date('t', $first_ts);
     $leading_blanks = (int)date('N', $first_ts) - 1; // Monday = 1
@@ -47,8 +66,11 @@ function calendar_grid($year, $month, $events_by_day, $weekday_labels, $today_st
         $html .= '<div class="cal-cell' . ($date_str === $today_str ? ' cal-today' : '') . '" data-date="' . h($date_str) . '">'
             . '<span class="cal-day-num">' . $day . '</span>';
         if (!empty($events_by_day[$day])) {
-            foreach ($events_by_day[$day] as $ev_index => $ev_name) {
-                $html .= '<a href="#event-' . h($ev_index) . '" class="cal-event-pill">' . h($ev_name) . '</a>';
+            foreach ($events_by_day[$day] as $ev_index => $ev) {
+                $can_edit = can_manage_own_event($ev, $username, $role);
+                $html .= '<a href="#event-' . h($ev_index) . '" class="cal-event-pill' . ($can_edit ? ' cal-event-pill-editable' : '') . '"'
+                    . ($can_edit ? event_edit_data_attrs($ev, $ev_index) : '')
+                    . '>' . h($ev['name']) . '</a>';
             }
         }
         $html .= '</div>';
@@ -82,9 +104,11 @@ function event_detail_card($ev, $i, $t, $username, $role) {
     $max_players = $ev['max_players'] ?? null;
     // Events created before this field existed are treated as public, matching prior behavior.
     $is_public = array_key_exists('is_public', $ev) ? (bool)$ev['is_public'] : true;
-    $is_full = $max_players !== null && $confirmed_count >= $max_players;
+    $is_full = $max_players !== null && $applied_count >= $max_players;
+    $can_manage = can_manage_own_event($ev, $username, $role);
 
-    $html = '<article class="feature-card event-detail-card" id="event-' . h($i) . '">'
+    $html = '<article class="feature-card event-detail-card' . ($can_manage ? ' event-detail-card-editable' : '') . '" id="event-' . h($i) . '"'
+        . ($can_manage ? event_edit_data_attrs($ev, $i) : '') . '>'
         . '<h3 class="card-title">' . h($ev['name'] ?? '') . '</h3>'
         . '<p class="library-type">' . h($ev['day'] ?? '') . ' ' . h($ev['month'] ?? '') . '</p>'
         . '<p class="card-text">📍 ' . h($ev['detail'] ?? '') . '</p>';
@@ -103,7 +127,12 @@ function event_detail_card($ev, $i, $t, $username, $role) {
             $confirmed = !empty($my_application['confirmed']);
             $html .= '<p class="library-status ' . ($confirmed ? 'library-status-available' : 'library-status-pending') . '">'
                 . h($confirmed ? $t['event_confirmed_note'] : $t['event_applied_note'])
-                . '</p>';
+                . '</p>'
+                . '<form method="post" action="index.php?page=events">'
+                . '<input type="hidden" name="action" value="withdraw_from_event">'
+                . '<input type="hidden" name="event_index" value="' . h($i) . '">'
+                . '<button type="submit" class="btn-secondary">' . h($t['event_btn_withdraw']) . '</button>'
+                . '</form>';
         } elseif (!$is_public) {
             $html .= '<p class="library-login-note">' . h($t['event_private_note']) . '</p>';
         } elseif ($is_full) {
@@ -150,6 +179,15 @@ function event_detail_card($ev, $i, $t, $username, $role) {
         }
     }
 
+    if ($can_manage) {
+        $delete_form_id = 'event-card-delete-form-' . $i;
+        $html .= '<form method="post" action="index.php?page=events" id="' . h($delete_form_id) . '" class="js-confirm" data-confirm="' . h($t['event_delete_confirm']) . '">'
+            . '<input type="hidden" name="action" value="delete_event">'
+            . '<input type="hidden" name="event_index" value="' . h($i) . '">'
+            . '</form>'
+            . '<button type="submit" form="' . h($delete_form_id) . '" class="btn-secondary event-delete-btn" style="margin-top:.6rem;">' . h($t['event_delete_button']) . '</button>';
+    }
+
     return $html . '</article>';
 }
 
@@ -193,33 +231,28 @@ function render_pending_signups_list($signups, $t) {
 }
 
 /** Editable list of dynamic events for GM/Admin — each row can be saved or deleted in place. */
-function render_dynamic_events_manage_list($events, $t, $empty_label) {
+function render_dynamic_events_manage_list($events, $t, $empty_label, $username, $role) {
     if (empty($events)) {
         return '<p style="opacity:.7;font-style:italic">' . h($empty_label) . '</p>';
     }
     $html = '<div class="event-manage-list">';
     foreach ($events as $i => $ev) {
-        $edit_form_id = 'event-edit-form-' . $i;
+        $can_delete = $role === 'Admin' || ($ev['created_by'] ?? null) === $username;
         $delete_form_id = 'event-delete-form-' . $i;
         $html .= '<div class="event-manage-row">'
-            . '<form method="post" action="index.php?page=manage" id="' . h($edit_form_id) . '" class="event-edit-fields">'
-            . '<input type="hidden" name="action" value="edit_event">'
-            . '<input type="hidden" name="tab" value="events">'
-            . '<input type="hidden" name="event_index" value="' . h($i) . '">'
-            . '<input class="rune-input" type="date" name="date" value="' . h($ev['date'] ?? '') . '" min="' . h(date('Y-m-d')) . '">'
-            . '<input class="rune-input" type="text" name="name" value="' . h($ev['name'] ?? '') . '">'
-            . '<input class="rune-input" type="text" name="detail" value="' . h($ev['detail'] ?? '') . '">'
-            . '<textarea class="rune-textarea" name="description">' . h($ev['description'] ?? '') . '</textarea>'
-            . '</form>'
-            . '<form method="post" action="index.php?page=manage" id="' . h($delete_form_id) . '" class="js-confirm" data-confirm="' . h($t['event_delete_confirm']) . '">'
-            . '<input type="hidden" name="action" value="delete_event">'
-            . '<input type="hidden" name="tab" value="events">'
-            . '<input type="hidden" name="event_index" value="' . h($i) . '">'
-            . '</form>'
-            . '<div class="event-manage-actions">'
-            . '<button type="submit" form="' . h($delete_form_id) . '" class="btn-secondary event-delete-btn">' . h($t['event_delete_button']) . '</button>'
-            . '<button type="submit" form="' . h($edit_form_id) . '" class="btn-secondary event-save-btn">' . h($t['event_save_button']) . '</button>'
-            . '</div>'
+            . '<p class="event-manage-title"><strong>' . h($ev['date'] ?? '') . '</strong> — ' . h($ev['name'] ?? '') . '</p>'
+            . '<div class="event-manage-detail-row">'
+            . '<p class="event-manage-detail">' . h($ev['detail'] ?? '') . '</p>';
+        if ($can_delete) {
+            $html .= '<form method="post" action="index.php?page=manage" id="' . h($delete_form_id) . '" class="js-confirm" data-confirm="' . h($t['event_delete_confirm']) . '">'
+                . '<input type="hidden" name="action" value="delete_event">'
+                . '<input type="hidden" name="tab" value="events">'
+                . '<input type="hidden" name="event_index" value="' . h($i) . '">'
+                . '</form>'
+                . '<button type="submit" form="' . h($delete_form_id) . '" class="btn-secondary event-delete-btn">' . h($t['event_delete_button']) . '</button>';
+        }
+        $html .= '</div>'
+            . '<p class="event-manage-desc">' . h($ev['description'] ?? '') . '</p>'
             . '</div>';
     }
     return $html . '</div>';

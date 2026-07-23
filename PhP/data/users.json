@@ -1,10 +1,14 @@
 {
     "admin": {
-        "password_hash": "$2y$10$xKGfyVcr2Up6ecMnwx\/2qO6tzEayQpt0Gx7To78mx\/mkcCs.VwbT6",
+        "password_hash": "$2y$10$wXcNbliKxDpF.FUxh1\/WkuHV\/9CoMoGdrKFQfjsG4mN9OeFhJqz\/6",
         "role": "Admin"
     },
     "kekec": {
         "password_hash": "$2y$10$xjwBb8F9dmfmDijVku01t.GYkwiKs9CG5R.0XDUKbBqNxq8JMF8jq",
         "role": "Player"
+    },
+    "niap": {
+        "password_hash": "$2y$10$BPAOrkxsNq2lo7n1bdHfGuyBY30IiICM6lrfZ6ZZfPkEFT5ezN6.q",
+        "role": "GM"
     }
 }

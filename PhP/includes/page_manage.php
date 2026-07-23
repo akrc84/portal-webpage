@@ -38,51 +38,14 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
 
                 <?php if (can_create_events($role)): ?>
                 <div class="manage-tab-panel<?= $active_tab === 'events' ? ' active' : '' ?>" data-tab-panel="events">
-                    <h3 class="card-title" style="margin-top:1.5rem;"><?= h($t['create_event_title']) ?></h3>
-                    <form method="post" action="index.php?page=manage" style="display:grid;gap:1.1rem;margin-top:1rem;">
-                        <input type="hidden" name="action" value="add_event">
-                        <input type="hidden" name="tab" value="events">
-                        <div>
-                            <label class="rune-label" for="event-date"><?= h($t['event_date_label']) ?></label>
-                            <input class="rune-input" type="date" id="event-date" name="date" min="<?= h(date('Y-m-d')) ?>">
-                        </div>
-                        <div>
-                            <label class="rune-label" for="event-name"><?= h($t['event_name_label']) ?></label>
-                            <input class="rune-input" type="text" id="event-name" name="name">
-                        </div>
-                        <div>
-                            <label class="rune-label" for="event-detail"><?= h($t['event_detail_label']) ?></label>
-                            <input class="rune-input" type="text" id="event-detail" name="detail">
-                        </div>
-                        <div>
-                            <label class="rune-label" for="event-description"><?= h($t['event_description_label']) ?></label>
-                            <textarea class="rune-textarea" id="event-description" name="description" style="min-height:80px;"></textarea>
-                        </div>
-                        <div>
-                            <label class="rune-label" for="event-max-players"><?= h($t['event_max_players_label']) ?></label>
-                            <select class="rune-select" id="event-max-players" name="max_players"
-                                    style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">
-                                <option value=""><?= h($t['event_max_players_none']) ?></option>
-                                <?php for ($mp = 1; $mp <= 10; $mp++): ?>
-                                    <option value="<?= $mp ?>" <?= $mp === 1 ? 'selected' : '' ?>><?= $mp ?></option>
-                                <?php endfor; ?>
-                            </select>
-                        </div>
-                        <div class="checkbox-row">
-                            <input type="checkbox" id="event-is-public" name="is_public" value="1" checked>
-                            <label class="rune-label" for="event-is-public"><?= h($t['event_public_label']) ?></label>
-                        </div>
-                        <div style="text-align:center;">
-                            <button type="submit" class="btn-primary"><?= h($t['event_add_button']) ?></button>
-                        </div>
-                        <?php if ($event_status): ?>
-                            <div class="form-error" style="color:var(--gold-light);"><?= h($event_status) ?></div>
-                        <?php endif; ?>
-                    </form>
-
-                    <h3 class="card-title" style="margin-top:2.5rem;"><?= h($t['dynamic_events_title']) ?></h3>
-                    <?php $upcoming_dynamic_events = array_filter(load_dynamic_events(), 'is_upcoming_event'); ?>
-                    <?= render_dynamic_events_manage_list($upcoming_dynamic_events, $t, $t['no_dynamic_events']) ?>
+                    <?php
+                        $sorted_dynamic_events = load_dynamic_events();
+                        uasort($sorted_dynamic_events, fn($a, $b) => strcmp(
+                            ($b['date'] ?? '') . ($b['hour'] ?? ''),
+                            ($a['date'] ?? '') . ($a['hour'] ?? '')
+                        ));
+                    ?>
+                    <?= render_dynamic_events_manage_list($sorted_dynamic_events, $t, $t['no_dynamic_events'], $username, $role) ?>
                 </div>
                 <?php endif; ?>
 

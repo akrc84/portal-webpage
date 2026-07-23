@@ -416,11 +416,6 @@ def build_login_content(lang):
                 [
                     html.H2(t["login_title"], className="section-title", id="login-heading"),
                     section_rule(),
-                    html.P(
-                        t["login_subtitle"],
-                        style={"textAlign": "center", "marginBottom": "2rem",
-                               "opacity": ".85", "fontStyle": "italic"},
-                    ),
                     html.Div(
                         [
                             form_field(
@@ -488,7 +483,6 @@ def build_event_form(t):
                 ],
                 style={"display": "grid", "gap": "1.1rem", "marginTop": "1rem"},
             ),
-            html.H3(t["dynamic_events_title"], className="card-title", style={"marginTop": "2.5rem"}),
             html.Div(
                 render_dynamic_events_list(events_store.load_dynamic_events(), t),
                 id="dynamic-events-list",

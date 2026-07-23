@@ -113,17 +113,32 @@
   input.addEventListener('input', filter);
 })();
 
-/* ── Calendar day click → create-event popup, prefilled with that date ─ */
+/* ── Calendar day click → create-event popup; card/pill click → edit popup ─ */
 (function eventCreateModal() {
   var modal = document.getElementById('event-create-modal');
   var grid = document.querySelector('.cal-grid');
-  if (!modal || !grid) return;
+  if (!modal) return;
 
+  var form = document.getElementById('popup-event-form');
   var dateInput = document.getElementById('popup-event-date');
+  var nameInput = document.getElementById('popup-event-name');
+  var hourInput = document.getElementById('popup-event-hour');
+  var tableSelect = document.getElementById('popup-event-table');
+  var gameSelect = document.getElementById('popup-event-game');
+  var descriptionInput = document.getElementById('popup-event-description');
+  var maxPlayersSelect = document.getElementById('popup-event-max-players');
+  var isPublicCheckbox = document.getElementById('popup-event-is-public');
+  var signupRow = document.getElementById('popup-event-signup-row');
+  var actionInput = document.getElementById('popup-event-action');
+  var indexInput = document.getElementById('popup-event-index');
+  var heading = document.getElementById('event-create-heading');
+  var submitBtn = document.getElementById('popup-event-submit-btn');
   var closeBtn = document.getElementById('event-create-close');
 
-  function openModal(dateStr) {
-    if (dateInput && dateStr) dateInput.value = dateStr;
+  var createTitle = heading ? heading.textContent : '';
+  var createLabel = submitBtn ? submitBtn.textContent : '';
+
+  function showModal() {
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
   }
@@ -132,20 +147,91 @@
     modal.setAttribute('aria-hidden', 'true');
   }
 
-  grid.querySelectorAll('.cal-cell[data-date]').forEach(function(cell) {
-    cell.classList.add('cal-cell-clickable');
-  });
+  function openModal(dateStr) {
+    if (form) form.reset();
+    if (signupRow) signupRow.style.display = '';
+    if (heading) heading.textContent = createTitle;
+    if (submitBtn) submitBtn.textContent = createLabel;
+    if (dateInput && dateStr) dateInput.value = dateStr;
+    showModal();
+  }
 
-  grid.addEventListener('click', function(e) {
-    if (e.target.closest('.cal-event-pill')) return; // let the pill link navigate normally
-    var cell = e.target.closest('.cal-cell[data-date]');
-    if (!cell) return;
-    openModal(cell.getAttribute('data-date'));
+  function readEventData(el) {
+    return {
+      index: el.getAttribute('data-event-index'),
+      date: el.getAttribute('data-event-date'),
+      name: el.getAttribute('data-event-name'),
+      hour: el.getAttribute('data-event-hour'),
+      table: el.getAttribute('data-event-table'),
+      description: el.getAttribute('data-event-description'),
+      maxPlayers: el.getAttribute('data-event-max-players'),
+      isPublic: el.getAttribute('data-event-is-public'),
+      game: el.getAttribute('data-event-game')
+    };
+  }
+
+  function openEditModal(data) {
+    if (form) form.reset();
+    if (actionInput) actionInput.value = 'edit_event';
+    if (indexInput) indexInput.value = data.index || '';
+    if (dateInput) dateInput.value = data.date || '';
+    if (nameInput) nameInput.value = data.name || '';
+    if (hourInput) hourInput.value = data.hour || '';
+    if (tableSelect) tableSelect.value = data.table || '1';
+    if (descriptionInput) descriptionInput.value = data.description || '';
+    if (maxPlayersSelect) maxPlayersSelect.value = data.maxPlayers || '';
+    if (isPublicCheckbox) isPublicCheckbox.checked = data.isPublic !== '0';
+    if (gameSelect) {
+      gameSelect.value = '';
+      Array.prototype.forEach.call(gameSelect.options, function(opt) {
+        if (data.game && opt.textContent === data.game) gameSelect.value = opt.value;
+      });
+    }
+    if (signupRow) signupRow.style.display = 'none';
+    if (heading) heading.textContent = heading.getAttribute('data-title-edit') || createTitle;
+    if (submitBtn) submitBtn.textContent = submitBtn.getAttribute('data-label-edit') || createLabel;
+    showModal();
+  }
+
+  if (grid) {
+    grid.querySelectorAll('.cal-cell[data-date]').forEach(function(cell) {
+      cell.classList.add('cal-cell-clickable');
+    });
+
+    grid.addEventListener('click', function(e) {
+      var pill = e.target.closest('.cal-event-pill');
+      if (pill) {
+        if (pill.classList.contains('cal-event-pill-editable')) {
+          e.preventDefault();
+          openEditModal(readEventData(pill));
+        }
+        return; // otherwise let the pill link navigate normally
+      }
+      var cell = e.target.closest('.cal-cell[data-date]');
+      if (!cell) return;
+      openModal(cell.getAttribute('data-date'));
+    });
+  }
+
+  document.querySelectorAll('.event-detail-card-editable').forEach(function(card) {
+    card.addEventListener('click', function(e) {
+      if (e.target.closest('button, form, a')) return;
+      openEditModal(readEventData(card));
+    });
   });
 
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+  // Only close on a press-and-release that both start on the overlay itself —
+  // otherwise dragging to select text/options inside the modal (mouseup can
+  // land on the overlay) would close the popup mid-interaction.
+  var overlayMouseDown = false;
+  modal.addEventListener('mousedown', function(e) {
+    overlayMouseDown = e.target === modal;
+  });
   modal.addEventListener('click', function(e) {
-    if (e.target === modal) closeModal();
+    if (e.target === modal && overlayMouseDown) closeModal();
+    overlayMouseDown = false;
   });
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
