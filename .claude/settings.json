@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:freeleaguepublishing.com)",
+      "WebFetch(domain:www.drivethrurpg.com)",
+      "WebFetch(domain:www.miniaturemarket.com)",
+      "WebFetch(domain:www.chaosium.com)",
+      "WebFetch(domain:schwalbentertainment.com)",
+      "WebFetch(domain:www.thearcanelibrary.com)",
+      "Bash(php -r ' *)",
+      "Bash(curl -s -o /dev/null -w \"game placeholder: %{http_code} %{content_type}\\\\n\" \"http://127.0.0.1:8000/assets/img/library-placeholder-game.svg\")",
+      "Bash(curl -s -o /dev/null -w \"book placeholder: %{http_code} %{content_type}\\\\n\" \"http://127.0.0.1:8000/assets/img/library-placeholder-book.svg\")"
+    ]
+  }
+}

@@ -281,9 +281,17 @@ function library_item_card($item, $i, $t, $username, $role) {
     $type_label = $is_book ? $t['library_type_book'] : $t['library_type_game'];
     $icon = $is_book ? '📖' : '🎲';
 
+    $thumb_src = !empty($item['image'])
+        ? $item['image']
+        : ($is_book ? 'assets/img/library-placeholder-book.svg' : 'assets/img/library-placeholder-game.svg');
+
     $html = '<article class="feature-card library-card">'
-        . '<span class="card-icon" role="img" aria-label="' . h($type_label) . '">' . $icon . '</span>'
-        . '<h3 class="card-title">' . h($item['title'] ?? '') . '</h3>'
+        . '<span class="card-icon" role="img" aria-label="' . h($type_label) . '">' . $icon . '</span>';
+    $thumb = '<img class="library-thumb" src="' . h($thumb_src) . '" alt="' . h($item['title'] ?? '') . '" width="100" height="100">';
+    $html .= !empty($item['link'])
+        ? '<a class="library-thumb-link" href="' . h($item['link']) . '" target="_blank" rel="noopener noreferrer">' . $thumb . '</a>'
+        : $thumb;
+    $html .= '<h3 class="card-title">' . h($item['title'] ?? '') . '</h3>'
         . '<p class="library-type">' . h($type_label) . '</p>'
         . '<p class="card-text">' . h($item['description'] ?? '') . '</p>'
         . '<p class="library-status ' . $status_class . '">' . h($status_label) . '</p>';
@@ -362,6 +370,8 @@ function render_library_manage_list($items, $t, $empty_label) {
             . '<select class="rune-select" name="type" style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">' . $type_options . '</select>'
             . '<input class="rune-input" type="text" name="title" value="' . h($item['title'] ?? '') . '">'
             . '<textarea class="rune-textarea" name="description">' . h($item['description'] ?? '') . '</textarea>'
+            . '<input class="rune-input library-edit-link" type="url" name="link" placeholder="' . h($t['library_item_link_label']) . '" value="' . h($item['link'] ?? '') . '">'
+            . '<input class="rune-input library-edit-link" type="url" name="image" placeholder="' . h($t['library_item_image_label']) . '" value="' . h($item['image'] ?? '') . '">'
             . '</form>'
             . '<form method="post" action="index.php?page=manage" id="' . h($delete_form_id) . '" class="js-confirm" data-confirm="' . h($t['library_delete_confirm']) . '">'
             . '<input type="hidden" name="action" value="delete_library_item">'

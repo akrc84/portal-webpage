@@ -652,6 +652,9 @@ body {
   grid-column: 1 / -1;
   min-height: 60px;
 }
+.event-manage-row .library-edit-fields .library-edit-link {
+  grid-column: 1 / -1;
+}
 
 @media (max-width: 560px) {
   .event-manage-row .library-edit-fields { grid-template-columns: 1fr; }
@@ -659,6 +662,21 @@ body {
 }
 
 /* ── Library page ───────────────────────────────────────────────── */
+.library-thumb-link {
+  display: inline-block;
+  line-height: 0;
+}
+.library-thumb {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border: 1px solid rgba(201,162,39,.4);
+  margin-bottom: .8rem;
+  transition: border-color .2s;
+}
+.library-thumb-link:hover .library-thumb {
+  border-color: var(--gold-light);
+}
 .library-type {
   font-size: .7rem;
   text-transform: uppercase;

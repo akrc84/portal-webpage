@@ -72,6 +72,14 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                             <label class="rune-label" for="library-description"><?= h($t['library_item_description_label']) ?></label>
                             <textarea class="rune-textarea" id="library-description" name="description" style="min-height:80px;"></textarea>
                         </div>
+                        <div>
+                            <label class="rune-label" for="library-link"><?= h($t['library_item_link_label']) ?></label>
+                            <input class="rune-input" type="url" id="library-link" name="link">
+                        </div>
+                        <div>
+                            <label class="rune-label" for="library-image"><?= h($t['library_item_image_label']) ?></label>
+                            <input class="rune-input" type="url" id="library-image" name="image">
+                        </div>
                         <div style="text-align:center;">
                             <button type="submit" class="btn-primary"><?= h($t['library_add_button']) ?></button>
                         </div>
