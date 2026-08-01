@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Book">
+  <defs>
+    <linearGradient id="bgBook" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10303a"/>
+      <stop offset="100%" stop-color="#081418"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="98" height="98" fill="url(#bgBook)" stroke="#c9a227" stroke-width="2"/>
+  <g transform="translate(50 52)" fill="none" stroke="#f0cc6a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0,-20 C-8,-24 -20,-24 -26,-21 L-26,20 C-20,17 -8,17 0,21 Z"/>
+    <path d="M0,-20 C8,-24 20,-24 26,-21 L26,20 C20,17 8,17 0,21 Z"/>
+    <line x1="0" y1="-20" x2="0" y2="21"/>
+  </g>
+</svg>

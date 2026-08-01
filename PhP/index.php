@@ -215,10 +215,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_l
         $title = trim($_POST['title'] ?? '');
         $type = ($_POST['type'] ?? '') === 'book' ? 'book' : 'game';
         $description = trim($_POST['description'] ?? '');
+        $link = trim($_POST['link'] ?? '');
+        $image = trim($_POST['image'] ?? '');
         if ($title === '' || $description === '') {
             $library_status = $t['library_missing_fields'];
         } else {
-            add_library_item($title, $type, $description);
+            add_library_item($title, $type, $description, $link, $image);
             $library_status = $t['library_item_added'];
         }
     }
@@ -231,10 +233,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit_
         $title = trim($_POST['title'] ?? '');
         $type = ($_POST['type'] ?? '') === 'book' ? 'book' : 'game';
         $description = trim($_POST['description'] ?? '');
+        $link = trim($_POST['link'] ?? '');
+        $image = trim($_POST['image'] ?? '');
         if ($title === '' || $description === '') {
             $library_status = $t['library_missing_fields'];
         } else {
-            update_library_item($index, $title, $type, $description);
+            update_library_item($index, $title, $type, $description, $link, $image);
             $library_status = $t['library_item_updated'];
         }
     }

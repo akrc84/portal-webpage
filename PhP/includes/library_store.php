@@ -22,7 +22,7 @@ function load_library_items() {
     return $data ?: [];
 }
 
-function add_library_item($title, $type, $description) {
+function add_library_item($title, $type, $description, $link = '', $image = '') {
     $dir = dirname(LIBRARY_FILE);
     if (!is_dir($dir)) {
         mkdir($dir, 0770, true);
@@ -34,6 +34,8 @@ function add_library_item($title, $type, $description) {
         'title' => $title,
         'type' => $type,
         'description' => $description,
+        'link' => $link,
+        'image' => $image,
         'reserved_by' => null,
         'reserved_at' => null,
         'approved_by' => null,
@@ -48,7 +50,7 @@ function add_library_item($title, $type, $description) {
 }
 
 /** $index is the item's position in the stored list (see load_library_items()). */
-function update_library_item($index, $title, $type, $description) {
+function update_library_item($index, $title, $type, $description, $link = '', $image = '') {
     $fh = fopen(LIBRARY_FILE, 'c+');
     flock($fh, LOCK_EX);
     $items = json_decode(stream_get_contents($fh), true) ?: [];
@@ -56,6 +58,8 @@ function update_library_item($index, $title, $type, $description) {
         $items[$index]['title'] = $title;
         $items[$index]['type'] = $type;
         $items[$index]['description'] = $description;
+        $items[$index]['link'] = $link;
+        $items[$index]['image'] = $image;
     }
     ftruncate($fh, 0);
     rewind($fh);
