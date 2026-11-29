@@ -43,7 +43,7 @@ $event_hour_options = [];
 for ($hh = 8; $hh <= 23; $hh++) {
     $event_hour_options[] = sprintf('%02d:00', $hh);
 }
-$event_game_items = array_filter(load_library_items(), fn($it) => ($it['type'] ?? '') === 'game');
+$event_game_items = array_filter(load_library_items(), 'is_playable_library_item');
 ?>
     <section id="events-calendar" class="section-clear">
         <div class="container">

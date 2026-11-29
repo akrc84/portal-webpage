@@ -4,11 +4,17 @@
 $role_label = $ROLE_LABELS[$lang][$role] ?? $role;
 
 $manage_tabs = [];
-if (can_create_events($role)) {
+if (EVENTS_ENABLED && can_create_events($role)) {
     $manage_tabs['events'] = $t['tab_events'];
 }
 if (can_manage_library($role)) {
+    $all_library_items = load_library_items();
+    // Keys are kept: they are the stored item indexes the action forms post back.
+    $pending_reservations = array_filter($all_library_items, fn($it) => !empty($it['reserved_by']) && empty($it['approved_by']));
+    $active_loans = array_filter($all_library_items, fn($it) => !empty($it['reserved_by']) && !empty($it['approved_by']));
     $manage_tabs['library'] = $t['tab_library'];
+    $manage_tabs['reservations'] = $t['tab_reservations'] . ' (' . count($pending_reservations) . ')';
+    $manage_tabs['loans'] = $t['tab_loans'] . ' (' . count($active_loans) . ')';
 }
 if (can_manage_users($role)) {
     $manage_tabs['users'] = $t['tab_users'];
@@ -17,7 +23,7 @@ $requested_tab = $_GET['tab'] ?? $_POST['tab'] ?? null;
 $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_first($manage_tabs);
 ?>
     <section id="manage" class="section-clear">
-        <div class="container" style="max-width:760px;">
+        <div class="container" style="max-width:<?= $active_tab === 'library' ? '1000px' : '760px' ?>;">
             <p style="text-align:center;margin-bottom:2rem;opacity:.85;font-style:italic;">
                 <?= h(sprintf($t['welcome_back'], $username, $role_label)) ?>
             </p>
@@ -36,7 +42,7 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                     <?php endforeach; ?>
                 </div>
 
-                <?php if (can_create_events($role)): ?>
+                <?php if (EVENTS_ENABLED && can_create_events($role)): ?>
                 <div class="manage-tab-panel<?= $active_tab === 'events' ? ' active' : '' ?>" data-tab-panel="events">
                     <?php
                         $sorted_dynamic_events = load_dynamic_events();
@@ -63,9 +69,18 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                             <label class="rune-label" for="library-type"><?= h($t['library_item_type_label']) ?></label>
                             <select class="rune-select" id="library-type" name="type"
                                     style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">
-                                <option value="sistem"><?= h($t['library_type_game']) ?></option>
-                                <option value="namizna igra"><?= h($t['library_type_book']) ?></option>
-                                <option value="knjiga"><?= h($t['library_type_book']) ?></option>
+                                <?php foreach ($t['library_types'] as $value => $label): ?>
+                                    <option value="<?= h($value) ?>"><?= h($label) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="rune-label" for="library-genre"><?= h($t['library_item_genre_label']) ?></label>
+                            <select class="rune-select" id="library-genre" name="genre"
+                                    style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">
+                                <?php foreach ($t['library_genres'] as $value => $label): ?>
+                                    <option value="<?= h($value) ?>"<?= $value === 'other' ? ' selected' : '' ?>><?= h($label) ?></option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
                         <div>
@@ -83,14 +98,36 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                         <div style="text-align:center;">
                             <button type="submit" class="btn-primary"><?= h($t['library_add_button']) ?></button>
                         </div>
-                        <?php if ($library_status): ?>
+                        <?php if ($library_status && $active_tab === 'library'): ?>
                             <div class="form-error" style="color:var(--gold-light);"><?= h($library_status) ?></div>
                         <?php endif; ?>
                     </form>
 
-                    <h3 class="card-title" style="margin-top:2.5rem;"><?= h($t['library_catalog_title']) ?></h3>
-                    <?= render_library_manage_list(load_library_items(), $t, $t['library_empty']) ?>
+                    <h3 class="card-title" style="margin-top:2.5rem;text-align:center;"><?= h($t['library_catalog_title']) ?></h3>
+                    <?php
+                        $manage_filters = library_filters_from_request();
+                        $manage_items = filter_library_items($all_library_items, $manage_filters);
+                        $manage_action_url = 'index.php?' . http_build_query(array_filter(
+                            ['page' => 'manage', 'tab' => 'library'] + $manage_filters, fn($v) => $v !== ''
+                        ));
+                    ?>
+                    <?= render_library_filter_form($t, $manage_filters, ['page' => 'manage', 'tab' => 'library'], 'manage-library', '.library-manage-list > .library-manage-row') ?>
+                    <?= render_library_manage_list($manage_items, $t,
+                            library_filters_active($manage_filters) ? $t['library_no_results'] : $t['library_empty'],
+                            $manage_action_url) ?>
+                    <?php if (!empty($manage_items)): ?>
+                        <p id="manage-library-no-results" class="library-empty-note" style="display:none;"><?= h($t['library_no_results']) ?></p>
+                    <?php endif; ?>
                 </div>
+
+                <?php foreach (['reservations' => $pending_reservations, 'loans' => $active_loans] as $loan_tab => $loan_items): ?>
+                <div class="manage-tab-panel<?= $active_tab === $loan_tab ? ' active' : '' ?>" data-tab-panel="<?= h($loan_tab) ?>">
+                    <?php if ($library_status && $active_tab === $loan_tab): ?>
+                        <p class="role-status" style="text-align:center;margin-top:1rem;"><?= h($library_status) ?></p>
+                    <?php endif; ?>
+                    <?= render_library_loans_list($loan_items, $loan_tab, $t) ?>
+                </div>
+                <?php endforeach; ?>
                 <?php endif; ?>
 
                 <?php if (can_manage_users($role)): ?>
@@ -100,6 +137,20 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                         <p class="role-status" style="text-align:center;"><?= h($signup_admin_status) ?></p>
                     <?php endif; ?>
                     <?= render_pending_signups_list(load_pending_signups(), $t) ?>
+
+                    <h3 class="card-title" style="margin-top:2.5rem;"><?= h($t['reset_requests_title']) ?></h3>
+                    <?php if ($reset_temp_password !== null): ?>
+                        <div class="form-confirmation visible temp-password-box" id="temp-password-box">
+                            <button type="button" class="modal-close js-temp-password-close" aria-label="<?= h($t['modal_close']) ?>">&times;</button>
+                            <?= h(sprintf($t['reset_temp_password_intro'], $reset_temp_username)) ?>
+                            <code class="temp-password"><?= h($reset_temp_password) ?></code>
+                            <span class="library-admin-info" style="display:block;"><?= h($t['reset_temp_password_note']) ?></span>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($reset_admin_status): ?>
+                        <p class="role-status" style="text-align:center;"><?= h($reset_admin_status) ?></p>
+                    <?php endif; ?>
+                    <?= render_password_reset_requests_list(load_password_reset_requests(), $t) ?>
 
                     <h3 class="card-title" style="margin-top:2.5rem;"><?= h($t['users_title']) ?></h3>
                     <div>
@@ -137,7 +188,8 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                         </div>
                         <div>
                             <label class="rune-label" for="adduser-password"><?= h($t['add_user_password_label']) ?></label>
-                            <input class="rune-input" type="text" id="adduser-password" name="new_password">
+                            <input class="rune-input" type="text" id="adduser-password" name="new_password" minlength="<?= PASSWORD_MIN_LENGTH ?>">
+                            <p class="library-admin-info password-hint"><?= h(sprintf($t['password_policy_hint'], PASSWORD_MIN_LENGTH)) ?></p>
                         </div>
                         <div>
                             <label class="rune-label" for="adduser-role"><?= h($t['add_user_role_label']) ?></label>

@@ -1,6 +1,0 @@
-{
-  "admin": {
-    "password_hash": "scrypt:32768:8:1$rlYOWI21698Lycaq$cf03db172ada3b5f465b83140407d3518bb827443cfd5ddfce81924a680edd362b784161e6e3e7463e77b7649d99eb4c518e6d051a05d0f06bb6a25d180f6152",
-    "role": "Admin"
-  }
-}
