@@ -119,10 +119,69 @@ function list_users() {
     $users = load_users();
     $out = [];
     foreach ($users as $username => $info) {
-        $out[] = ['username' => $username, 'role' => $info['role']];
+        $out[] = ['username' => $username, 'role' => $info['role'], 'note' => $info['note'] ?? ''];
     }
     usort($out, fn($a, $b) => strcmp($a['username'], $b['username']));
     return $out;
+}
+
+/**
+ * Deletes a member account. Returns null on success, otherwise a translation key:
+ * you cannot delete your own account, nor the last remaining Admin (the site would
+ * be left without anyone able to manage members).
+ */
+function delete_user($username, $acting_username) {
+    $users = load_users();
+    if (!isset($users[$username])) {
+        return 'delete_user_error_unknown';
+    }
+    if ($username === $acting_username) {
+        return 'delete_user_error_self';
+    }
+    if (($users[$username]['role'] ?? '') === 'Admin') {
+        $admins = array_filter($users, fn($u) => ($u['role'] ?? '') === 'Admin');
+        if (count($admins) <= 1) {
+            return 'delete_user_error_last_admin';
+        }
+    }
+    unset($users[$username]);
+    save_users($users);
+    return null;
+}
+
+const USER_NOTE_MAX_LENGTH = 300;
+
+function normalize_user_note($note) {
+    return mb_substr(trim(preg_replace('/\s+/u', ' ', (string)$note) ?? ''), 0, USER_NOTE_MAX_LENGTH, 'UTF-8');
+}
+
+/**
+ * Saves the whole Members table in one go. $rows: list of ['username', 'role', 'note'].
+ * Unknown usernames and invalid roles are skipped. Returns null on success, or a translation
+ * key when the change would leave the site without any Admin (nothing is saved then).
+ */
+function update_members($rows) {
+    $users = load_users();
+    foreach ($rows as $row) {
+        $name = $row['username'] ?? '';
+        if (!is_string($name) || !isset($users[$name])) {
+            continue;
+        }
+        if (in_array($row['role'] ?? '', ROLES, true)) {
+            $users[$name]['role'] = $row['role'];
+        }
+        $note = normalize_user_note($row['note'] ?? '');
+        if ($note === '') {
+            unset($users[$name]['note']);
+        } else {
+            $users[$name]['note'] = $note;
+        }
+    }
+    if (!array_filter($users, fn($u) => ($u['role'] ?? '') === 'Admin')) {
+        return 'members_error_no_admin';
+    }
+    save_users($users);
+    return null;
 }
 
 function set_user_role($username, $role) {

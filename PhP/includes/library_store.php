@@ -49,6 +49,11 @@ function library_filters_active($filters) {
     return $filters['q'] !== '' || $filters['type'] !== '' || $filters['genre'] !== '';
 }
 
+/** index.php URL with $base params (page, tab) plus the non-empty filters — used as form action so filters survive a POST. */
+function library_filter_url($base, $filters) {
+    return 'index.php?' . http_build_query(array_filter($base + $filters, fn($v) => $v !== ''));
+}
+
 /** Keys are preserved on purpose: they are the stored item indexes the action forms post back. */
 function filter_library_items($items, $filters) {
     if (!library_filters_active($filters)) {
@@ -69,6 +74,51 @@ function is_playable_library_item($item) {
 
 function normalize_library_genre($genre) {
     return in_array($genre, LIBRARY_GENRES, true) ? $genre : 'other';
+}
+
+/*
+ * Loan log — an append-only CSV (data/library_log.csv) meant for later analysis
+ * (Excel, LibreOffice, pandas …). One row per event; nothing in the app reads it.
+ *
+ * Columns: timestamp, event, title, type, genre, member, by
+ *   event:  reserved  — a member reserved the item            (by = the member)
+ *           approved  — GM/Admin approved: the loan starts    (by = approver)
+ *           rejected  — GM/Admin rejected the reservation     (by = GM/Admin)
+ *           cancelled — a pending reservation was released, or cleared when its member was deleted
+ *           returned  — a borrowed item was released: the loan ends
+ *   member: whose reservation / loan it is.
+ * Loan length = time between an item's "approved" row and its next "returned" row.
+ */
+define('LIBRARY_LOG_FILE', __DIR__ . '/../data/library_log.csv');
+
+function library_log($event, $item, $member, $by) {
+    $dir = dirname(LIBRARY_LOG_FILE);
+    if (!is_dir($dir)) {
+        mkdir($dir, 0770, true);
+    }
+    $is_new = !file_exists(LIBRARY_LOG_FILE) || filesize(LIBRARY_LOG_FILE) === 0;
+    $fh = fopen(LIBRARY_LOG_FILE, 'a');
+    if (!$fh) {
+        return; // logging must never break the actual library action
+    }
+    flock($fh, LOCK_EX);
+    if ($is_new) {
+        fwrite($fh, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows č/š/ž correctly
+        fputcsv($fh, ['timestamp', 'event', 'title', 'type', 'genre', 'member', 'by'], ',', '"', '');
+    }
+    // A leading = + - @ would make spreadsheet apps evaluate the cell as a formula.
+    $safe = fn($v) => preg_match('/^[=+\-@]/', (string)$v) ? "'" . $v : (string)$v;
+    fputcsv($fh, array_map($safe, [
+        date('Y-m-d H:i:s'),
+        $event,
+        $item['title'] ?? '',
+        library_item_type($item),
+        normalize_library_genre($item['genre'] ?? ''),
+        $member ?? '',
+        $by ?? '',
+    ]), ',', '"', '');
+    flock($fh, LOCK_UN);
+    fclose($fh);
 }
 
 function add_library_item($title, $type, $description, $link = '', $image = '', $genre = 'other') {
@@ -147,6 +197,7 @@ function reserve_library_item($index, $username) {
         $items[$index]['approved_by'] = null;
         $items[$index]['approved_at'] = null;
         $ok = true;
+        library_log('reserved', $items[$index], $username, $username);
     }
     ftruncate($fh, 0);
     rewind($fh);
@@ -160,9 +211,10 @@ function approve_library_item($index, $approver) {
     $fh = fopen(LIBRARY_FILE, 'c+');
     flock($fh, LOCK_EX);
     $items = json_decode(stream_get_contents($fh), true) ?: [];
-    if (isset($items[$index]) && !empty($items[$index]['reserved_by'])) {
+    if (isset($items[$index]) && !empty($items[$index]['reserved_by']) && empty($items[$index]['approved_by'])) {
         $items[$index]['approved_by'] = $approver;
         $items[$index]['approved_at'] = date('Y-m-d H:i');
+        library_log('approved', $items[$index], $items[$index]['reserved_by'], $approver);
     }
     ftruncate($fh, 0);
     rewind($fh);
@@ -173,12 +225,13 @@ function approve_library_item($index, $approver) {
 }
 
 /** Clears a reservation that has not been approved yet. Returns false if there was none to reject. */
-function reject_library_reservation($index) {
+function reject_library_reservation($index, $actor = '') {
     $fh = fopen(LIBRARY_FILE, 'c+');
     flock($fh, LOCK_EX);
     $items = json_decode(stream_get_contents($fh), true) ?: [];
     $ok = false;
     if (isset($items[$index]) && !empty($items[$index]['reserved_by']) && empty($items[$index]['approved_by'])) {
+        library_log('rejected', $items[$index], $items[$index]['reserved_by'], $actor);
         $items[$index]['reserved_by'] = null;
         $items[$index]['reserved_at'] = null;
         $ok = true;
@@ -191,12 +244,38 @@ function reject_library_reservation($index) {
     return $ok;
 }
 
+/**
+ * Clears every reservation by $username that is not approved yet (used when a member is deleted).
+ * Approved loans are kept on purpose: the item is physically out and still has to come back.
+ */
+function clear_pending_reservations_of($username, $actor = '') {
+    $fh = fopen(LIBRARY_FILE, 'c+');
+    flock($fh, LOCK_EX);
+    $items = json_decode(stream_get_contents($fh), true) ?: [];
+    foreach ($items as $i => $item) {
+        if (($item['reserved_by'] ?? null) === $username && empty($item['approved_by'])) {
+            library_log('cancelled', $item, $username, $actor);
+            $items[$i]['reserved_by'] = null;
+            $items[$i]['reserved_at'] = null;
+        }
+    }
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    flock($fh, LOCK_UN);
+    fclose($fh);
+}
+
 /** Clears any reservation/loan on the item, freeing it back up. */
-function release_library_item($index) {
+function release_library_item($index, $actor = '') {
     $fh = fopen(LIBRARY_FILE, 'c+');
     flock($fh, LOCK_EX);
     $items = json_decode(stream_get_contents($fh), true) ?: [];
     if (isset($items[$index])) {
+        if (!empty($items[$index]['reserved_by'])) {
+            $event = empty($items[$index]['approved_by']) ? 'cancelled' : 'returned';
+            library_log($event, $items[$index], $items[$index]['reserved_by'], $actor);
+        }
         $items[$index]['reserved_by'] = null;
         $items[$index]['reserved_at'] = null;
         $items[$index]['approved_by'] = null;

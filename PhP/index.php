@@ -10,8 +10,8 @@ session_start();
 define('EVENTS_ENABLED', false);
 
 // Contact details shown on the home page — PLACEHOLDERS, replace with the real ones.
-define('CONTACT_EMAIL', 'info@example.com');
-define('CONTACT_DISCORD', 'https://discord.gg/XXXXXXX');
+define('CONTACT_EMAIL', 'Drustvo.portal@gmail.com');
+define('CONTACT_DISCORD', 'https://discord.gg/66makFMj3');
 
 require __DIR__ . '/includes/translations.php';
 require __DIR__ . '/includes/auth.php';
@@ -303,7 +303,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'appro
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reject_library_reservation') {
     if (can_manage_library($role)) {
         $index = (int)($_POST['item_index'] ?? -1);
-        $library_status = reject_library_reservation($index)
+        $library_status = reject_library_reservation($index, $username)
             ? $t['library_reject_success']
             : $t['library_reject_error'];
     }
@@ -313,7 +313,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'rejec
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'release_library_item') {
     if (can_manage_library($role)) {
         $index = (int)($_POST['item_index'] ?? -1);
-        release_library_item($index);
+        release_library_item($index, $username);
         $library_status = $t['library_release_success'];
     }
 }
@@ -339,14 +339,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_u
     }
 }
 
-// ── POST: change a user's role (Admin) ───────────────────────────────────────
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_role') {
+// ── POST: save the Members table — roles and notes of all rows (Admin) ──────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_members') {
     if (can_manage_users($role)) {
-        try {
-            set_user_role($_POST['target_username'] ?? '', $_POST['target_role'] ?? '');
-            $role_status = $t['role_saved'];
-        } catch (InvalidArgumentException $e) {
-            // silently ignore — unknown user or invalid role
+        $members_rows = is_array($_POST['members'] ?? null) ? $_POST['members'] : [];
+        $members_error = update_members($members_rows);
+        $role_status = $members_error ? $t[$members_error] : $t['role_saved'];
+    }
+}
+
+// ── POST: delete a member (Admin) ────────────────────────────────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_user') {
+    if (can_manage_users($role)) {
+        $target = $_POST['target_username'] ?? '';
+        $delete_error = delete_user($target, $username);
+        if ($delete_error) {
+            $role_status = $t[$delete_error];
+        } else {
+            reject_password_reset($target);        // drop a pending reset request, if any
+            clear_pending_reservations_of($target, $username); // unapproved reservations go back on the shelf
+            $role_status = sprintf($t['delete_user_success'], $target);
         }
     }
 }

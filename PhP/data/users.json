@@ -1,7 +1,8 @@
 {
     "admin": {
         "password_hash": "$2y$10$mnJzAs5QTs8mtkw6jz.CTeYz5syQiUwjHQ2sL9Uq2a9CEMljWOZPG",
-        "role": "Admin"
+        "role": "Admin",
+        "note": "big bwana1"
     },
     "kekec": {
         "password_hash": "$2y$10$xjwBb8F9dmfmDijVku01t.GYkwiKs9CG5R.0XDUKbBqNxq8JMF8jq",
@@ -9,7 +10,8 @@
     },
     "niap": {
         "password_hash": "$2y$10$ZxSSu8ZJki5igE7lZbw5jOcgPjpsWrMhuOG4cM2lfnfSlTiFSue9.",
-        "role": "GM"
+        "role": "GM",
+        "note": "aleš k2"
     },
     "janez": {
         "password_hash": "$2y$10$jpRyhF02WYLjoQE6zj5PU.OTIM6XiYwai.GPEmedwEtPrxjHYM0Ru",

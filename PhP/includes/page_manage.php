@@ -23,7 +23,7 @@ $requested_tab = $_GET['tab'] ?? $_POST['tab'] ?? null;
 $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_first($manage_tabs);
 ?>
     <section id="manage" class="section-clear">
-        <div class="container" style="max-width:<?= $active_tab === 'library' ? '1000px' : '760px' ?>;">
+        <div class="container" style="max-width:<?= in_array($active_tab, ['library', 'users'], true) ? '1000px' : '760px' ?>;">
             <p style="text-align:center;margin-bottom:2rem;opacity:.85;font-style:italic;">
                 <?= h(sprintf($t['welcome_back'], $username, $role_label)) ?>
             </p>
@@ -99,7 +99,7 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                             <button type="submit" class="btn-primary"><?= h($t['library_add_button']) ?></button>
                         </div>
                         <?php if ($library_status && $active_tab === 'library'): ?>
-                            <div class="form-error" style="color:var(--gold-light);"><?= h($library_status) ?></div>
+                            <div class="form-error js-flash" style="color:var(--gold-light);"><?= h($library_status) ?></div>
                         <?php endif; ?>
                     </form>
 
@@ -107,9 +107,7 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                     <?php
                         $manage_filters = library_filters_from_request();
                         $manage_items = filter_library_items($all_library_items, $manage_filters);
-                        $manage_action_url = 'index.php?' . http_build_query(array_filter(
-                            ['page' => 'manage', 'tab' => 'library'] + $manage_filters, fn($v) => $v !== ''
-                        ));
+                        $manage_action_url = library_filter_url(['page' => 'manage', 'tab' => 'library'], $manage_filters);
                     ?>
                     <?= render_library_filter_form($t, $manage_filters, ['page' => 'manage', 'tab' => 'library'], 'manage-library', '.library-manage-list > .library-manage-row') ?>
                     <?= render_library_manage_list($manage_items, $t,
@@ -123,7 +121,7 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                 <?php foreach (['reservations' => $pending_reservations, 'loans' => $active_loans] as $loan_tab => $loan_items): ?>
                 <div class="manage-tab-panel<?= $active_tab === $loan_tab ? ' active' : '' ?>" data-tab-panel="<?= h($loan_tab) ?>">
                     <?php if ($library_status && $active_tab === $loan_tab): ?>
-                        <p class="role-status" style="text-align:center;margin-top:1rem;"><?= h($library_status) ?></p>
+                        <p class="role-status js-flash" style="text-align:center;margin-top:1rem;"><?= h($library_status) ?></p>
                     <?php endif; ?>
                     <?= render_library_loans_list($loan_items, $loan_tab, $t) ?>
                 </div>
@@ -153,16 +151,18 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                     <?= render_password_reset_requests_list(load_password_reset_requests(), $t) ?>
 
                     <h3 class="card-title" style="margin-top:2.5rem;"><?= h($t['users_title']) ?></h3>
-                    <div>
-                        <?php foreach (list_users() as $u): ?>
-                            <form method="post" action="index.php?page=manage" class="user-row">
-                                <input type="hidden" name="action" value="update_role">
-                                <input type="hidden" name="tab" value="users">
-                                <input type="hidden" name="target_username" value="<?= h($u['username']) ?>">
+                    <?php $member_list = list_users(); ?>
+                    <form method="post" action="index.php?page=manage">
+                        <input type="hidden" name="action" value="update_members">
+                        <input type="hidden" name="tab" value="users">
+                        <?php foreach ($member_list as $mi => $u): ?>
+                            <div class="user-row">
+                                <input type="hidden" name="members[<?= $mi ?>][username]" value="<?= h($u['username']) ?>">
                                 <span class="user-row-name">
-                                    <?= h($u['username']) ?><?= $u['username'] === $username ? '  (you)' : '' ?>
+                                    <?= h($u['username']) ?><?= $u['username'] === $username ? ' ' . h($t['user_row_you']) : '' ?>
                                 </span>
-                                <select name="target_role" class="rune-select user-role-select"
+                                <select name="members[<?= $mi ?>][role]" class="rune-select user-role-select"
+                                        aria-label="<?= h($t['role_col']) ?>"
                                         style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">
                                     <?php foreach (ROLES as $r): ?>
                                         <option value="<?= h($r) ?>" <?= $r === $u['role'] ? 'selected' : '' ?>>
@@ -170,10 +170,33 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                                         </option>
                                     <?php endforeach; ?>
                                 </select>
-                                <button type="submit" class="btn-secondary role-save-btn"><?= h($t['role_save_button']) ?></button>
-                            </form>
+                                <input type="text" name="members[<?= $mi ?>][note]" class="rune-input user-note-input"
+                                       value="<?= h($u['note']) ?>" maxlength="<?= USER_NOTE_MAX_LENGTH ?>"
+                                       placeholder="<?= h($t['user_note_placeholder']) ?>"
+                                       aria-label="<?= h(sprintf($t['user_note_label'], $u['username'])) ?>">
+                                <?php if ($u['username'] !== $username): ?>
+                                    <button type="submit" form="delete-user-<?= h(md5($u['username'])) ?>"
+                                            class="btn-secondary role-save-btn event-delete-btn"><?= h($t['delete_user_button']) ?></button>
+                                <?php else: ?>
+                                    <span></span>
+                                <?php endif; ?>
+                            </div>
                         <?php endforeach; ?>
-                    </div>
+                        <div style="text-align:center;margin-top:1.5rem;">
+                            <button type="submit" class="btn-primary"><?= h($t['members_save_button']) ?></button>
+                        </div>
+                    </form>
+                    <?php /* Delete forms live outside the table form (forms can't nest); the row buttons target them via form="…". */ ?>
+                    <?php foreach ($member_list as $u): ?>
+                        <?php if ($u['username'] !== $username): ?>
+                            <form method="post" action="index.php?page=manage" id="delete-user-<?= h(md5($u['username'])) ?>"
+                                  class="js-confirm" data-confirm="<?= h(sprintf($t['delete_user_confirm'], $u['username'])) ?>" hidden>
+                                <input type="hidden" name="action" value="delete_user">
+                                <input type="hidden" name="tab" value="users">
+                                <input type="hidden" name="target_username" value="<?= h($u['username']) ?>">
+                            </form>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                     <?php if ($role_status): ?>
                         <p class="role-status" style="text-align:center;"><?= h($role_status) ?></p>
                     <?php endif; ?>
