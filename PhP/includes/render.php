@@ -522,19 +522,36 @@ function render_library_manage_list($items, $t, $empty_label, $action_url = 'ind
     return $html . '</div>';
 }
 
-/** One navigation alert: icon ($icon_path = SVG path data) with a count badge and a hover/focus tooltip. */
-function nav_alert_item($href, $icon_path, $count, $tip) {
-    return '<li class="nav-bell-item"><a href="' . h($href) . '" class="nav-bell"'
-        . ' title="' . h($tip) . '" aria-label="' . h($tip) . '">'
+/**
+ * One navigation alert: icon ($icon_path = SVG path data), count badge, hover/focus tooltip and an X.
+ * $tip_lines: tooltip lines. $dismiss: the X —
+ *   ['hide' => key]           hides it in this browser tab only (script.js); it comes back when the
+ *                             key changes (e.g. the count) or in a new session — for GM/Admin alerts;
+ *   ['clear' => form action]  POSTs clear_notifications: gone for good — for a member's own notices.
+ */
+function nav_alert_item($href, $icon_path, $count, $tip_lines, $dismiss, $t) {
+    $tip_lines = (array)$tip_lines;
+    $label = implode(' · ', $tip_lines);
+    $html = '<li class="nav-bell-item"' . (isset($dismiss['hide']) ? ' data-alert-key="' . h($dismiss['hide']) . '"' : '') . '>'
+        . '<a href="' . h($href) . '" class="nav-bell" title="' . h($label) . '" aria-label="' . h($label) . '">'
         . '<svg class="nav-bell-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
         . '<path fill="currentColor" d="' . h($icon_path) . '"/>'
         . '</svg>'
         . '<span class="nav-bell-count" aria-hidden="true">' . h($count) . '</span>'
-        . '<span class="nav-bell-tip" aria-hidden="true">' . h($tip) . '</span>'
-        . '</a></li>';
+        . '<span class="nav-bell-tip" aria-hidden="true">' . implode('<br>', array_map('h', $tip_lines)) . '</span>'
+        . '</a>';
+    if (isset($dismiss['clear'])) {
+        $html .= '<form method="post" action="' . h($dismiss['clear']) . '" class="nav-alert-dismiss-form">'
+            . '<input type="hidden" name="action" value="clear_notifications">'
+            . '<button type="submit" class="nav-alert-dismiss" title="' . h($t['nav_alert_clear']) . '" aria-label="' . h($t['nav_alert_clear']) . '">&times;</button>'
+            . '</form>';
+    } else {
+        $html .= '<button type="button" class="nav-alert-dismiss js-alert-hide" title="' . h($t['nav_alert_hide']) . '" aria-label="' . h($t['nav_alert_hide']) . '">&times;</button>';
+    }
+    return $html . '</li>';
 }
 
-function main_nav($nav_items, $username, $t, $page, $role = null) {
+function main_nav($nav_items, $username, $t, $page, $role = null, $current_url = 'index.php') {
     $html = '<ul>';
     foreach ($nav_items as [$label, $href]) {
         // A link without ?page= points to the front page (home).
@@ -549,6 +566,21 @@ function main_nav($nav_items, $username, $t, $page, $role = null) {
     //  - members icon (Admin): pending sign-ups and password reset requests → Members tab
     //  - bell (GM/Admin): unapproved reservations → Reservations tab, always the rightmost
     $alerts = '';
+    if ($username) {
+        // A member's own notices (e.g. approved reservations) — cleared for good with the X.
+        $notices = load_notifications($username);
+        if ($notices) {
+            $lines = array_map(fn($n) => sprintf($t['nav_notice_loan_approved'], $n['title'] ?? ''), $notices);
+            $alerts .= nav_alert_item(
+                'index.php?page=library',
+                'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
+                count($notices),
+                $lines,
+                ['clear' => $current_url],
+                $t
+            );
+        }
+    }
     if ($username && can_manage_users($role)) {
         $signups = count(load_pending_signups());
         $resets = count(load_password_reset_requests());
@@ -564,7 +596,9 @@ function main_nav($nav_items, $username, $t, $page, $role = null) {
                 'index.php?page=manage&tab=users',
                 'M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z',
                 $signups + $resets,
-                implode(' · ', $parts)
+                $parts,
+                ['hide' => 'members:' . $signups . ':' . $resets],
+                $t
             );
         }
     }
@@ -575,7 +609,9 @@ function main_nav($nav_items, $username, $t, $page, $role = null) {
                 'index.php?page=manage&tab=reservations',
                 'M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z',
                 $pending,
-                sprintf($t['nav_pending_reservations'], $pending)
+                sprintf($t['nav_pending_reservations'], $pending),
+                ['hide' => 'reservations:' . $pending],
+                $t
             );
         }
     }

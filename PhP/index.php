@@ -19,6 +19,7 @@ require __DIR__ . '/includes/events_store.php';
 require __DIR__ . '/includes/library_store.php';
 require __DIR__ . '/includes/signup_store.php';
 require __DIR__ . '/includes/password_reset_store.php';
+require __DIR__ . '/includes/notifications_store.php';
 require __DIR__ . '/includes/rate_limit.php';
 require __DIR__ . '/includes/render.php';
 
@@ -319,9 +320,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reser
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'approve_library_item') {
     if (can_manage_library($role)) {
         $index = (int)($_POST['item_index'] ?? -1);
+        $before = load_library_items()[$index] ?? null;
         approve_library_item($index, $username);
         $library_status = $t['library_approve_success'];
+        // Tell the member — unless the approver approved their own reservation.
+        if ($before && !empty($before['reserved_by']) && empty($before['approved_by']) && $before['reserved_by'] !== $username) {
+            add_notification($before['reserved_by'], 'loan_approved', $before['title'] ?? '');
+        }
     }
+}
+
+// ── POST: a member clears their notifications (the X in the navigation) ─────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'clear_notifications' && $username) {
+    clear_notifications($username);
 }
 
 // ── POST: reject a pending library reservation (GM/Admin) ───────────────────
@@ -378,6 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
                 rename_member_in_library($old_name, $new_name);
                 rename_member_in_events($old_name, $new_name);
                 rename_member_in_password_resets($old_name, $new_name);
+                rename_member_in_notifications($old_name, $new_name);
                 if ($old_name === $username) { // an Admin renamed their own account
                     $_SESSION['username'] = $username = $new_name;
                 }
@@ -396,6 +408,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
             $role_status = $t[$delete_error];
         } else {
             reject_password_reset($target);        // drop a pending reset request, if any
+            clear_notifications($target);
             clear_pending_reservations_of($target, $username); // unapproved reservations go back on the shelf
             $role_status = sprintf($t['delete_user_success'], $target);
         }
@@ -492,7 +505,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'rejec
             <img src="assets/img/drustvo-portal-logo-majca2.webp" alt="Portal RPG Society" class="site-logo-img">
         </a>
         <nav id="main-nav" role="navigation" aria-label="Main navigation">
-            <?= main_nav($t['nav'], $username, $t, $page, $role) ?>
+            <?= main_nav($t['nav'], $username, $t, $page, $role, 'index.php' . (($_SERVER['QUERY_STRING'] ?? '') !== '' ? '?' . $_SERVER['QUERY_STRING'] : '')) ?>
         </nav>
     </header>
 
