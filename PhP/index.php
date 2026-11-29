@@ -492,7 +492,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'rejec
             <img src="assets/img/drustvo-portal-logo-majca2.webp" alt="Portal RPG Society" class="site-logo-img">
         </a>
         <nav id="main-nav" role="navigation" aria-label="Main navigation">
-            <?= main_nav($t['nav'], $username, $t, $page) ?>
+            <?= main_nav($t['nav'], $username, $t, $page, $role) ?>
         </nav>
     </header>
 

@@ -522,7 +522,19 @@ function render_library_manage_list($items, $t, $empty_label, $action_url = 'ind
     return $html . '</div>';
 }
 
-function main_nav($nav_items, $username, $t, $page) {
+/** One navigation alert: icon ($icon_path = SVG path data) with a count badge and a hover/focus tooltip. */
+function nav_alert_item($href, $icon_path, $count, $tip) {
+    return '<li class="nav-bell-item"><a href="' . h($href) . '" class="nav-bell"'
+        . ' title="' . h($tip) . '" aria-label="' . h($tip) . '">'
+        . '<svg class="nav-bell-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">'
+        . '<path fill="currentColor" d="' . h($icon_path) . '"/>'
+        . '</svg>'
+        . '<span class="nav-bell-count" aria-hidden="true">' . h($count) . '</span>'
+        . '<span class="nav-bell-tip" aria-hidden="true">' . h($tip) . '</span>'
+        . '</a></li>';
+}
+
+function main_nav($nav_items, $username, $t, $page, $role = null) {
     $html = '<ul>';
     foreach ($nav_items as [$label, $href]) {
         // A link without ?page= points to the front page (home).
@@ -533,6 +545,40 @@ function main_nav($nav_items, $username, $t, $page) {
         $attrs = ($item_page !== null && $item_page === $page) ? ' class="active" aria-current="page"' : '';
         $html .= '<li><a href="' . h($href) . '"' . $attrs . '>' . h($label) . '</a></li>';
     }
+    // Alert icons, added as the last menu items (far right), only while something waits:
+    //  - members icon (Admin): pending sign-ups and password reset requests → Members tab
+    //  - bell (GM/Admin): unapproved reservations → Reservations tab, always the rightmost
+    $alerts = '';
+    if ($username && can_manage_users($role)) {
+        $signups = count(load_pending_signups());
+        $resets = count(load_password_reset_requests());
+        $parts = [];
+        if ($signups > 0) {
+            $parts[] = sprintf($t['nav_pending_signups'], $signups);
+        }
+        if ($resets > 0) {
+            $parts[] = sprintf($t['nav_pending_resets'], $resets);
+        }
+        if ($parts) {
+            $alerts .= nav_alert_item(
+                'index.php?page=manage&tab=users',
+                'M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z',
+                $signups + $resets,
+                implode(' · ', $parts)
+            );
+        }
+    }
+    if ($username && can_manage_library($role)) {
+        $pending = count_pending_reservations();
+        if ($pending > 0) {
+            $alerts .= nav_alert_item(
+                'index.php?page=manage&tab=reservations',
+                'M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z',
+                $pending,
+                sprintf($t['nav_pending_reservations'], $pending)
+            );
+        }
+    }
     if ($username) {
         $manage_attrs = $page === 'manage' ? ' class="active" aria-current="page"' : '';
         $html .= '<li><a href="index.php?page=manage"' . $manage_attrs . '>' . h($t['nav_manage']) . '</a></li>';
@@ -541,5 +587,5 @@ function main_nav($nav_items, $username, $t, $page) {
         $login_attrs = $page === 'login' ? ' class="active" aria-current="page"' : '';
         $html .= '<li><a href="index.php?page=login"' . $login_attrs . '>' . h($t['nav_login']) . '</a></li>';
     }
-    return $html . '</ul>';
+    return $html . $alerts . '</ul>';
 }

@@ -36,6 +36,11 @@ function library_item_type($item) {
     return normalize_library_type($item['type'] ?? '');
 }
 
+/** Reservations still waiting for a GM/Admin decision (used by the navigation bell). */
+function count_pending_reservations() {
+    return count(array_filter(load_library_items(), fn($it) => !empty($it['reserved_by']) && empty($it['approved_by'])));
+}
+
 /** Reads the q / type / genre search filters from the query string, validated. */
 function library_filters_from_request() {
     return [
