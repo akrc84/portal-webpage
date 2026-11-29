@@ -343,3 +343,24 @@
   setTimeout(function() { note.classList.add('flash-hide'); }, 3500);
   setTimeout(function() { if (note.parentNode) note.parentNode.removeChild(note); }, 4200);
 })();
+
+/* ── Navigation alerts: the X on GM/Admin alerts only hides them ─────────────
+   Remembered per browser tab (sessionStorage) under the alert's key, which
+   includes the count — so the alert returns as soon as something new arrives,
+   and in a new session. (Members' own notices are cleared on the server.) */
+(function navAlertHide() {
+  var KEY = 'portal-hidden-alerts';
+  var hidden = [];
+  try { hidden = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (err) { hidden = []; }
+  document.querySelectorAll('.nav-bell-item[data-alert-key]').forEach(function(item) {
+    var key = item.getAttribute('data-alert-key');
+    if (hidden.indexOf(key) !== -1) { item.hidden = true; return; }
+    var btn = item.querySelector('.js-alert-hide');
+    if (!btn) return;
+    btn.addEventListener('click', function() {
+      item.hidden = true;
+      hidden.push(key);
+      try { sessionStorage.setItem(KEY, JSON.stringify(hidden)); } catch (err) { /* hide just for now */ }
+    });
+  });
+})();

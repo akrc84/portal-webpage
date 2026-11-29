@@ -164,6 +164,33 @@ function confirm_event_applicant($index, $applicant_username, $confirmer) {
     return $ok;
 }
 
+/** Carries a member rename over to events (creator, applicants, who confirmed them). */
+function rename_member_in_events($old, $new) {
+    if (!file_exists(EVENTS_FILE)) {
+        return;
+    }
+    $fh = fopen(EVENTS_FILE, 'c+');
+    flock($fh, LOCK_EX);
+    $events = json_decode(stream_get_contents($fh), true) ?: [];
+    foreach ($events as $i => $ev) {
+        if (($ev['created_by'] ?? null) === $old) {
+            $events[$i]['created_by'] = $new;
+        }
+        foreach ($ev['applicants'] ?? [] as $j => $a) {
+            foreach (['username', 'confirmed_by'] as $field) {
+                if (($a[$field] ?? null) === $old) {
+                    $events[$i]['applicants'][$j][$field] = $new;
+                }
+            }
+        }
+    }
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, json_encode($events, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    flock($fh, LOCK_UN);
+    fclose($fh);
+}
+
 /** Events without a stored date predate the datepicker and are kept visible. */
 function is_upcoming_event($ev) {
     return empty($ev['date']) || $ev['date'] >= date('Y-m-d');

@@ -441,7 +441,7 @@ body {
 /* ── Society Logo Image ────────────────────────────────────── */
 .site-logo-img {
   display: block;
-  height: 78px;
+  height: 104px;
   width: auto;
   margin: .5rem 0;
   filter:
@@ -986,3 +986,106 @@ body {
   transition: opacity .6s;
 }
 .flash-floating.flash-hide { opacity: 0; }
+
+/* Members tab: editable username */
+.user-name-edit { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.user-name-input {
+  padding-top: .55rem; padding-bottom: .55rem;
+  font-family: 'Cinzel', serif; font-size: .9rem; color: var(--gold-light);
+  min-width: 0;
+}
+
+/* Sign-up honeypot: off-screen instead of display:none, which some bots detect and skip */
+.hp-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ── Navigation bell: pending reservations (GM/Admin) ─────────── */
+#main-nav a.nav-bell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--gold-light);
+  animation: bell-glow 3s ease-in-out infinite;
+}
+#main-nav a.nav-bell::after { display: none; } /* no underline for the icon */
+#main-nav a.nav-bell:hover,
+#main-nav a.nav-bell:focus-visible { color: var(--parchment); }
+.nav-bell-icon { display: block; }
+.nav-bell-count {
+  position: absolute;
+  top: .85rem;
+  right: .35rem;
+  min-width: 1.05rem;
+  height: 1.05rem;
+  padding: 0 .25rem;
+  border-radius: .55rem;
+  background: var(--line-red-light);
+  color: var(--parchment);
+  font-family: system-ui, sans-serif;
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.05rem;
+  text-align: center;
+}
+/* Styled tooltip — shows at once on hover / keyboard focus (the title attribute is the fallback). */
+.nav-bell-tip {
+  position: absolute;
+  top: calc(100% - .4rem);
+  right: 0;
+  z-index: 200;
+  white-space: nowrap;
+  padding: .45rem .8rem;
+  font-family: 'Cinzel', serif;
+  font-size: .72rem;
+  letter-spacing: .05em;
+  text-transform: none;
+  color: var(--gold-light);
+  background: rgba(8,20,24,.97);
+  border: 1px solid var(--gold);
+  box-shadow: 0 4px 16px rgba(0,0,0,.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .15s;
+  pointer-events: none;
+}
+#main-nav a.nav-bell:hover .nav-bell-tip,
+#main-nav a.nav-bell:focus-visible .nav-bell-tip { opacity: 1; visibility: visible; }
+@keyframes bell-glow {
+  0%, 100% { filter: drop-shadow(0 0 0 rgba(240,204,106,0)); }
+  50%      { filter: drop-shadow(0 0 6px rgba(240,204,106,.7)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main-nav a.nav-bell { animation: none; }
+}
+
+/* Navigation alerts: X to clear (member notices) or hide (GM/Admin alerts) */
+.nav-bell-item[hidden] { display: none !important; }
+.nav-alert-dismiss-form { display: contents; }
+.nav-alert-dismiss {
+  position: absolute;
+  top: .7rem;
+  left: .1rem;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: rgba(8,20,24,.95);
+  color: var(--gold-light);
+  font-size: .75rem;
+  line-height: .85rem;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.nav-bell-item:hover .nav-alert-dismiss,
+.nav-bell-item:focus-within .nav-alert-dismiss { opacity: 1; }
+.nav-alert-dismiss:hover { background: var(--line-red-light); color: var(--parchment); }
+@media (hover: none) { .nav-alert-dismiss { opacity: 1; } } /* touch screens: always visible */

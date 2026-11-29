@@ -87,6 +87,20 @@ function approve_password_reset($username) {
     return $temp_password;
 }
 
+/** Moves a pending reset request over to the member's new username. */
+function rename_member_in_password_resets($old, $new) {
+    if (!file_exists(PASSWORD_RESETS_FILE)) {
+        return;
+    }
+    modify_password_reset_requests(function ($requests) use ($old, $new) {
+        if (isset($requests[$old])) {
+            $requests[$new] = $requests[$old];
+            unset($requests[$old]);
+        }
+        return $requests;
+    });
+}
+
 function reject_password_reset($username) {
     modify_password_reset_requests(function ($requests) use ($username) {
         unset($requests[$username]);
