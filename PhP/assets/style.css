@@ -593,7 +593,8 @@ body {
 /* ── User management rows ──────────────────────────────────────── */
 .user-row {
   display: grid;
-  grid-template-columns: 1fr 180px auto;
+  /* fixed Delete column so every row lines up, also the own row that has no Delete button */
+  grid-template-columns: minmax(7rem, 1fr) 180px minmax(10rem, 2fr) 7.5rem;
   gap: 1rem;
   align-items: center;
   padding: .7rem 0;
@@ -604,6 +605,7 @@ body {
   font-size: .9rem;
   color: var(--gold-light);
 }
+.user-row .role-save-btn { width: 100%; text-align: center; }
 .role-save-btn {
   margin-left: 0;
   padding: .5rem 1rem;
@@ -961,3 +963,26 @@ body {
 /* Temporary password box (Members tab) — room for the close X */
 .password-hint { margin-top: .4rem; }
 .temp-password-box { position: relative; padding-right: 2.5rem; padding-left: 2.5rem; }
+
+/* Members tab: notes field */
+.user-note-input { padding-top: .55rem; padding-bottom: .55rem; font-size: .9rem; }
+
+/* Floating copy of a status message after a POST that kept the scroll position */
+.flash-floating {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 900;
+  max-width: calc(100% - 2rem);
+  padding: .8rem 1.4rem;
+  font-family: 'Cinzel', serif;
+  font-size: .9rem;
+  color: var(--gold-light);
+  background: rgba(8,20,24,.96);
+  border: 1px solid var(--gold);
+  box-shadow: 0 6px 24px rgba(0,0,0,.6);
+  text-align: center;
+  transition: opacity .6s;
+}
+.flash-floating.flash-hide { opacity: 0; }

@@ -132,7 +132,27 @@
       if (noResults) {
         noResults.style.display = visibleCount === 0 ? '' : 'none';
       }
+      syncUrl();
     }
+
+    // Mirror the live filters in the address bar, so a reload — or the POST of a
+    // Reserve / Save button below — comes back to the same filtered list.
+    function syncUrl() {
+      if (!window.history || !window.history.replaceState || !window.URLSearchParams || !window.FormData) return;
+      var params = new URLSearchParams();
+      new FormData(form).forEach(function(value, key) {
+        if (value !== '') params.append(key, value);
+      });
+      window.history.replaceState(null, '', 'index.php?' + params.toString());
+    }
+
+    items.forEach(function(item) {
+      item.querySelectorAll('form[method="post"]').forEach(function(itemForm) {
+        itemForm.addEventListener('submit', function() {
+          itemForm.action = window.location.href;
+        });
+      });
+    });
 
     input.addEventListener('input', filter);
     if (typeSelect) typeSelect.addEventListener('change', filter);
@@ -273,4 +293,53 @@
       try { input.showPicker(); } catch (err) { /* picker already open, etc. */ }
     }
   });
+})();
+
+/* ── Keep the scroll position across a POST (Reserve, Approve, Save …) ──────
+   The page still reloads (so every count and status is fresh), but comes back
+   to where you were. Only restores when the response is the same page
+   (?page=…), so e.g. logging in still lands at the top of Manage. Messages
+   marked .js-flash, normally at the top of the page, are then also shown as a
+   short floating notice, since you would not see them otherwise. */
+(function keepScrollAcrossPost() {
+  var KEY = 'portal-scroll-restore';
+  function pageOf(url) {
+    var m = /[?&]page=([a-z]+)/.exec(url || '');
+    return m ? m[1] : 'home';
+  }
+
+  // On window (bubble phase) so it runs after the document-level confirm() handler:
+  // a cancelled confirm leaves defaultPrevented set and nothing is stored.
+  window.addEventListener('submit', function(e) {
+    var form = e.target;
+    if (e.defaultPrevented || !form || (form.getAttribute('method') || '').toLowerCase() !== 'post') return;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify({
+        page: pageOf(form.getAttribute('action') || window.location.href),
+        y: window.scrollY,
+        at: Date.now()
+      }));
+    } catch (err) { /* storage unavailable — just reload at the top */ }
+  });
+
+  var saved = null;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    sessionStorage.removeItem(KEY);
+  } catch (err) { saved = null; }
+  if (!saved || Date.now() - saved.at > 15000 || saved.page !== pageOf(window.location.href)) return;
+
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  window.scrollTo(0, saved.y);
+
+  if (saved.y < 200) return; // near the top the message is visible anyway
+  var flash = document.querySelector('.js-flash');
+  if (!flash || !flash.textContent.trim()) return;
+  var note = document.createElement('div');
+  note.className = 'flash-floating';
+  note.setAttribute('role', 'status');
+  note.textContent = flash.textContent.trim();
+  document.body.appendChild(note);
+  setTimeout(function() { note.classList.add('flash-hide'); }, 3500);
+  setTimeout(function() { if (note.parentNode) note.parentNode.removeChild(note); }, 4200);
 })();

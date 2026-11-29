@@ -322,7 +322,7 @@ function render_library_filter_form($t, $filters, $hidden, $id_prefix, $items_se
 }
 
 /** $preview = true renders only what visitors see about the item — no loan status, reserve or admin controls. */
-function library_item_card($item, $i, $t, $username, $role, $preview = false) {
+function library_item_card($item, $i, $t, $username, $role, $preview = false, $action_url = 'index.php?page=library') {
     $reserved_by = $item['reserved_by'] ?? null;
     $approved_by = $item['approved_by'] ?? null;
 
@@ -365,7 +365,7 @@ function library_item_card($item, $i, $t, $username, $role, $preview = false) {
 
     if (!$reserved_by) {
         if ($username) {
-            $html .= '<form method="post" action="index.php?page=library">'
+            $html .= '<form method="post" action="' . h($action_url) . '">'
                 . '<input type="hidden" name="action" value="reserve_library_item">'
                 . '<input type="hidden" name="item_index" value="' . h($i) . '">'
                 . '<button type="submit" class="btn-secondary">' . h($t['library_btn_reserve']) . '</button>'
@@ -376,7 +376,9 @@ function library_item_card($item, $i, $t, $username, $role, $preview = false) {
     }
 
     if (can_manage_library($role)) {
-        if ($reserved_by) {
+        if ($reserved_by && $approved_by) {
+            $html .= '<p class="library-admin-info">' . h(sprintf($t['library_borrowed_by'], $reserved_by, $item['approved_at'] ?? '')) . '</p>';
+        } elseif ($reserved_by) {
             $html .= '<p class="library-admin-info">' . h(sprintf($t['library_reserved_by'], $reserved_by, $item['reserved_at'] ?? '')) . '</p>';
         }
         if ($approved_by) {
@@ -385,13 +387,13 @@ function library_item_card($item, $i, $t, $username, $role, $preview = false) {
         if ($reserved_by) {
             $html .= '<div class="library-admin-actions">';
             if (!$approved_by) {
-                $html .= '<form method="post" action="index.php?page=library">'
+                $html .= '<form method="post" action="' . h($action_url) . '">'
                     . '<input type="hidden" name="action" value="approve_library_item">'
                     . '<input type="hidden" name="item_index" value="' . h($i) . '">'
                     . '<button type="submit" class="btn-secondary">' . h($t['library_btn_approve']) . '</button>'
                     . '</form>';
             }
-            $html .= '<form method="post" action="index.php?page=library" class="js-confirm" data-confirm="' . h($t['library_release_confirm']) . '">'
+            $html .= '<form method="post" action="' . h($action_url) . '" class="js-confirm" data-confirm="' . h($t['library_release_confirm']) . '">'
                 . '<input type="hidden" name="action" value="release_library_item">'
                 . '<input type="hidden" name="item_index" value="' . h($i) . '">'
                 . '<button type="submit" class="btn-secondary event-delete-btn">' . h($t['library_btn_release']) . '</button>'
@@ -403,13 +405,13 @@ function library_item_card($item, $i, $t, $username, $role, $preview = false) {
     return $html . '</article>';
 }
 
-function render_library_list($items, $t, $username, $role, $empty_label) {
+function render_library_list($items, $t, $username, $role, $empty_label, $action_url = 'index.php?page=library') {
     if (empty($items)) {
         return '<p style="opacity:.7;font-style:italic">' . h($empty_label) . '</p>';
     }
     $html = '<div class="card-grid">';
     foreach ($items as $i => $item) {
-        $html .= library_item_card($item, $i, $t, $username, $role);
+        $html .= library_item_card($item, $i, $t, $username, $role, false, $action_url);
     }
     return $html . '</div>';
 }
@@ -431,7 +433,9 @@ function render_library_loans_list($items, $mode, $t) {
             . '<div>'
             . '<p class="user-row-name">' . h($item['title'] ?? '') . '</p>'
             . '<p class="library-admin-info">' . h($t['library_types'][$type])
-            . ' · ' . h(sprintf($t['library_reserved_by'], $item['reserved_by'] ?? '', $item['reserved_at'] ?? '')) . '</p>';
+            . ' · ' . ($mode === 'loans'
+                ? h(sprintf($t['library_borrowed_by'], $item['reserved_by'] ?? '', $item['approved_at'] ?? ''))
+                : h(sprintf($t['library_reserved_by'], $item['reserved_by'] ?? '', $item['reserved_at'] ?? ''))) . '</p>';
         if ($mode === 'loans') {
             $html .= '<p class="library-admin-info">' . h(sprintf($t['library_approved_by'], $item['approved_by'] ?? '', $item['approved_at'] ?? '')) . '</p>';
         }
