@@ -17,8 +17,17 @@ define('RATE_LIMIT_FILE', __DIR__ . '/../data/rate_limit.json');
 const RL_MAX_ATTEMPTS = 3;
 const RL_WINDOW_SECONDS = 60;
 
-function rl_prune($timestamps, $now) {
-    return array_values(array_filter($timestamps, fn($t) => $now - $t < RL_WINDOW_SECONDS));
+/** Per-scope [max attempts, window in seconds]; scopes not listed use the defaults above. */
+const RL_LIMITS = [
+    'signup' => [3, 3600], // 3 sign-ups per hour per IP
+];
+
+function rl_limits($scope) {
+    return RL_LIMITS[$scope] ?? [RL_MAX_ATTEMPTS, RL_WINDOW_SECONDS];
+}
+
+function rl_prune($timestamps, $now, $window = RL_WINDOW_SECONDS) {
+    return array_values(array_filter($timestamps, fn($t) => $now - $t < $window));
 }
 
 function rl_key($scope, $ip) {
@@ -42,8 +51,9 @@ function is_rate_limited($ip, $scope = 'login') {
     $data = json_decode(stream_get_contents($fh), true) ?: [];
     flock($fh, LOCK_UN);
     fclose($fh);
-    $timestamps = rl_prune($data[rl_key($scope, $ip)] ?? [], time());
-    return count($timestamps) >= RL_MAX_ATTEMPTS;
+    [$max, $window] = rl_limits($scope);
+    $timestamps = rl_prune($data[rl_key($scope, $ip)] ?? [], time(), $window);
+    return count($timestamps) >= $max;
 }
 
 function record_failed_attempt($ip, $scope = 'login') {
@@ -53,7 +63,7 @@ function record_failed_attempt($ip, $scope = 'login') {
     $data = json_decode(stream_get_contents($fh), true) ?: [];
     $now = time();
     $key = rl_key($scope, $ip);
-    $timestamps = rl_prune($data[$key] ?? [], $now);
+    $timestamps = rl_prune($data[$key] ?? [], $now, rl_limits($scope)[1]);
     $timestamps[] = $now;
     $data[$key] = $timestamps;
     ftruncate($fh, 0);
@@ -84,9 +94,10 @@ function seconds_until_retry($ip, $scope = 'login') {
     flock($fh, LOCK_UN);
     fclose($fh);
     $now = time();
-    $timestamps = rl_prune($data[rl_key($scope, $ip)] ?? [], $now);
+    $window = rl_limits($scope)[1];
+    $timestamps = rl_prune($data[rl_key($scope, $ip)] ?? [], $now, $window);
     if (empty($timestamps)) {
         return 0;
     }
-    return max(0, RL_WINDOW_SECONDS - ($now - min($timestamps)) + 1);
+    return max(0, $window - ($now - min($timestamps)) + 1);
 }

@@ -10,6 +10,13 @@
 
 define('SIGNUPS_FILE', __DIR__ . '/../data/signups.json');
 
+/** At most this many applications wait for approval; further sign-ups are refused until the Admin catches up. */
+const SIGNUPS_MAX_PENDING = 20;
+
+function signups_queue_full() {
+    return count(load_pending_signups()) >= SIGNUPS_MAX_PENDING;
+}
+
 function load_pending_signups() {
     if (!file_exists(SIGNUPS_FILE)) {
         return [];
@@ -39,6 +46,11 @@ function add_pending_signup($username, $password) {
     $fh = fopen(SIGNUPS_FILE, 'c+');
     flock($fh, LOCK_EX);
     $signups = json_decode(stream_get_contents($fh), true) ?: [];
+    if (count($signups) >= SIGNUPS_MAX_PENDING) { // re-checked under the lock
+        flock($fh, LOCK_UN);
+        fclose($fh);
+        throw new LengthException('Too many pending applications');
+    }
     foreach ($signups as $s) {
         if (($s['username'] ?? null) === $username) {
             flock($fh, LOCK_UN);

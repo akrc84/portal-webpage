@@ -155,13 +155,61 @@ function normalize_user_note($note) {
     return mb_substr(trim(preg_replace('/\s+/u', ' ', (string)$note) ?? ''), 0, USER_NOTE_MAX_LENGTH, 'UTF-8');
 }
 
+const USERNAME_MIN_LENGTH = 3;
+const USERNAME_MAX_LENGTH = 40;
+
 /**
- * Saves the whole Members table in one go. $rows: list of ['username', 'role', 'note'].
- * Unknown usernames and invalid roles are skipped. Returns null on success, or a translation
- * key when the change would leave the site without any Admin (nothing is saved then).
+ * Username rule for new names (sign-up, Admin "add member", rename): 3–40 characters,
+ * letters (č/š/ž included), digits and _ - . only. Existing names are not re-checked.
+ */
+function username_format_error($name) {
+    $pattern = '/^[\p{L}\p{N}_.\-]{' . USERNAME_MIN_LENGTH . ',' . USERNAME_MAX_LENGTH . '}$/u';
+    return preg_match($pattern, (string)$name) ? null : 'username_error_format';
+}
+
+/** The built-in admin account keeps its name (it is the documented fallback login). */
+function can_rename_user($username) {
+    return $username !== DEFAULT_ADMIN_USERNAME;
+}
+
+/**
+ * Checks a new username for $old. $taken: lower-cased names already in use (members,
+ * pending sign-ups, names claimed earlier in the same save). Returns null or a translation key.
+ */
+function username_rename_error($new, $old, $taken) {
+    if ($new === '') {
+        return 'members_error_name_empty';
+    }
+    if (username_format_error($new)) {
+        return 'members_error_name_invalid';
+    }
+    $lower = mb_strtolower($new, 'UTF-8');
+    if ($lower !== mb_strtolower($old, 'UTF-8')
+        && (isset($taken[$lower]) || $lower === mb_strtolower(DEFAULT_ADMIN_USERNAME, 'UTF-8'))) {
+        return 'members_error_name_taken';
+    }
+    return null;
+}
+
+/**
+ * Saves the whole Members table in one go. $rows: list of ['username', 'new_username', 'role', 'note'].
+ * Unknown usernames and invalid roles are skipped. All-or-nothing: on any problem nothing is saved.
+ * Returns ['error' => translation key|null, 'name' => offending name, 'renames' => [old => new]].
+ * The caller must carry renames over to other stores (see rename_member_everywhere() in index.php).
  */
 function update_members($rows) {
     $users = load_users();
+
+    // Names in use, case-insensitively: existing members and pending sign-ups.
+    $taken = [];
+    foreach (array_keys($users) as $name) {
+        $taken[mb_strtolower($name, 'UTF-8')] = true;
+    }
+    foreach (load_pending_signups() as $s) {
+        $taken[mb_strtolower($s['username'] ?? '', 'UTF-8')] = true;
+    }
+
+    $renames = [];
     foreach ($rows as $row) {
         $name = $row['username'] ?? '';
         if (!is_string($name) || !isset($users[$name])) {
@@ -176,12 +224,30 @@ function update_members($rows) {
         } else {
             $users[$name]['note'] = $note;
         }
+
+        $new = trim((string)($row['new_username'] ?? $name));
+        if ($new !== $name && can_rename_user($name)) {
+            if ($error = username_rename_error($new, $name, $taken)) {
+                return ['error' => $error, 'name' => $new, 'renames' => []];
+            }
+            $taken[mb_strtolower($new, 'UTF-8')] = true;
+            $renames[$name] = $new;
+        }
     }
     if (!array_filter($users, fn($u) => ($u['role'] ?? '') === 'Admin')) {
-        return 'members_error_no_admin';
+        return ['error' => 'members_error_no_admin', 'name' => '', 'renames' => []];
+    }
+
+    if ($renames) {
+        // Rebuild so renamed members keep their position in the file.
+        $renamed = [];
+        foreach ($users as $name => $info) {
+            $renamed[$renames[$name] ?? $name] = $info;
+        }
+        $users = $renamed;
     }
     save_users($users);
-    return null;
+    return ['error' => null, 'name' => '', 'renames' => $renames];
 }
 
 function set_user_role($username, $role) {

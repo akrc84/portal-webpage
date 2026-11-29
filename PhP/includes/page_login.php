@@ -1,5 +1,8 @@
 <?php
 /** Login page content — included from index.php (shares its variable scope). */
+
+// When the sign-up form was shown: a submission less than 3 s later is treated as a bot (see index.php).
+$_SESSION['signup_form_at'] = time();
 ?>
     <section id="login" class="section-clear">
         <div class="container" style="max-width:420px;">
@@ -61,9 +64,16 @@
             <p style="text-align:center;margin-bottom:2rem;opacity:.85;font-style:italic;"><?= h($t['signup_subtitle']) ?></p>
             <form method="post" action="index.php?page=login#signup-section" style="display:grid;gap:1.1rem;">
                 <input type="hidden" name="action" value="signup">
+                <?php /* Honeypot — hidden from people (and screen readers); bots that fill every field get caught. */ ?>
+                <div class="hp-field" aria-hidden="true">
+                    <label for="signup-website">Website</label>
+                    <input type="text" id="signup-website" name="website" tabindex="-1" autocomplete="off">
+                </div>
                 <div>
                     <label class="rune-label" for="signup-username"><?= h($t['signup_username_label']) ?></label>
-                    <input class="rune-input" type="text" id="signup-username" name="username" autocomplete="username">
+                    <input class="rune-input" type="text" id="signup-username" name="username" autocomplete="username"
+                           minlength="<?= USERNAME_MIN_LENGTH ?>" maxlength="<?= USERNAME_MAX_LENGTH ?>">
+                    <p class="library-admin-info password-hint"><?= h(sprintf($t['username_hint'], USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH)) ?></p>
                 </div>
                 <div>
                     <label class="rune-label" for="signup-password"><?= h($t['signup_password_label']) ?></label>

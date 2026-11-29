@@ -50,6 +50,16 @@ if (!in_array($page, ['home', 'login', 'manage', 'library', 'events'], true)
 $username = $_SESSION['username'] ?? null;
 $role = $_SESSION['role'] ?? null;
 
+// A session whose account no longer exists (renamed or deleted by an Admin) is logged out,
+// so it can't keep acting under the old name. The member simply logs in again.
+if ($username !== null && !isset(load_users()[$username])) {
+    $_SESSION = [];
+    session_destroy();
+    session_start();
+    $username = null;
+    $role = null;
+}
+
 $login_error = '';
 $event_status = '';
 $adduser_status = '';
@@ -95,20 +105,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'login
 // ── POST: sign up (public — creates a pending application, not a user) ──────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'signup') {
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    // Seconds since this session was shown the form; null if it never was (a bot posting directly).
+    $form_age = isset($_SESSION['signup_form_at']) ? time() - (int)$_SESSION['signup_form_at'] : null;
     if (is_rate_limited($ip, 'signup')) {
-        $signup_error = sprintf($t['signup_rate_limited'], seconds_until_retry($ip, 'signup'));
+        $signup_error = sprintf($t['signup_rate_limited'], max(1, (int)ceil(seconds_until_retry($ip, 'signup') / 60)));
     } else {
         record_failed_attempt($ip, 'signup');
         $su_username = trim($_POST['username'] ?? '');
         $su_password = $_POST['password'] ?? '';
-        if ($su_username === '' || $su_password === '') {
+        if (trim($_POST['website'] ?? '') !== '') {
+            // Honeypot: a hidden field people never see. Only bots fill it in. Pretend it
+            // worked so the bot gets no hint, but store nothing.
+            $signup_success = $t['signup_success'];
+        } elseif ($form_age === null || $form_age < 3) {
+            // Submitted faster than a person could fill in the form (or without opening it at all).
+            $signup_error = $t['signup_error_too_fast'];
+        } elseif ($su_username === '' || $su_password === '') {
             $signup_error = $t['signup_error_missing'];
+        } elseif (username_format_error($su_username)) {
+            $signup_error = sprintf($t['username_error_format'], USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH);
         } elseif ($policy_error = password_policy_error($su_password, $su_username)) {
             $signup_error = sprintf($t[$policy_error], PASSWORD_MIN_LENGTH);
+        } elseif (signups_queue_full()) {
+            $signup_error = $t['signup_error_queue_full'];
         } else {
             try {
                 add_pending_signup($su_username, $su_password);
                 $signup_success = $t['signup_success'];
+            } catch (LengthException $e) {
+                $signup_error = $t['signup_error_queue_full'];
             } catch (InvalidArgumentException $e) {
                 $signup_error = $t['signup_error_exists'];
             }
@@ -326,6 +351,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_u
         $new_role = $_POST['new_role'] ?? 'Player';
         if ($new_username === '' || $new_password === '') {
             $adduser_status = $t['add_user_error_missing'];
+        } elseif (username_format_error($new_username)) {
+            $adduser_status = sprintf($t['username_error_format'], USERNAME_MIN_LENGTH, USERNAME_MAX_LENGTH);
         } elseif ($policy_error = password_policy_error($new_password, $new_username)) {
             $adduser_status = sprintf($t[$policy_error], PASSWORD_MIN_LENGTH);
         } else {
@@ -343,8 +370,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_u
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'update_members') {
     if (can_manage_users($role)) {
         $members_rows = is_array($_POST['members'] ?? null) ? $_POST['members'] : [];
-        $members_error = update_members($members_rows);
-        $role_status = $members_error ? $t[$members_error] : $t['role_saved'];
+        $members_result = update_members($members_rows);
+        if ($members_result['error']) {
+            $role_status = sprintf($t[$members_result['error']], $members_result['name'], USERNAME_MAX_LENGTH);
+        } else {
+            foreach ($members_result['renames'] as $old_name => $new_name) {
+                rename_member_in_library($old_name, $new_name);
+                rename_member_in_events($old_name, $new_name);
+                rename_member_in_password_resets($old_name, $new_name);
+                if ($old_name === $username) { // an Admin renamed their own account
+                    $_SESSION['username'] = $username = $new_name;
+                }
+            }
+            $role_status = $t['role_saved'];
+        }
     }
 }
 

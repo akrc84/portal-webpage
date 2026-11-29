@@ -158,9 +158,18 @@ $active_tab = isset($manage_tabs[$requested_tab]) ? $requested_tab : array_key_f
                         <?php foreach ($member_list as $mi => $u): ?>
                             <div class="user-row">
                                 <input type="hidden" name="members[<?= $mi ?>][username]" value="<?= h($u['username']) ?>">
-                                <span class="user-row-name">
-                                    <?= h($u['username']) ?><?= $u['username'] === $username ? ' ' . h($t['user_row_you']) : '' ?>
-                                </span>
+                                <?php if (can_rename_user($u['username'])): ?>
+                                    <span class="user-name-edit">
+                                        <input type="text" name="members[<?= $mi ?>][new_username]" class="rune-input user-name-input"
+                                               value="<?= h($u['username']) ?>" maxlength="<?= USERNAME_MAX_LENGTH ?>" required
+                                               aria-label="<?= h(sprintf($t['user_name_label'], $u['username'])) ?>">
+                                        <?php if ($u['username'] === $username): ?><span class="user-row-name"><?= h($t['user_row_you']) ?></span><?php endif; ?>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="user-row-name">
+                                        <?= h($u['username']) ?><?= $u['username'] === $username ? ' ' . h($t['user_row_you']) : '' ?>
+                                    </span>
+                                <?php endif; ?>
                                 <select name="members[<?= $mi ?>][role]" class="rune-select user-role-select"
                                         aria-label="<?= h($t['role_col']) ?>"
                                         style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">

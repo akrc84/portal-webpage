@@ -266,6 +266,28 @@ function clear_pending_reservations_of($username, $actor = '') {
     fclose($fh);
 }
 
+/** Carries a member rename over to reservations / loans (who reserved, who approved). */
+function rename_member_in_library($old, $new) {
+    if (!file_exists(LIBRARY_FILE)) {
+        return;
+    }
+    $fh = fopen(LIBRARY_FILE, 'c+');
+    flock($fh, LOCK_EX);
+    $items = json_decode(stream_get_contents($fh), true) ?: [];
+    foreach ($items as $i => $item) {
+        foreach (['reserved_by', 'approved_by'] as $field) {
+            if (($item[$field] ?? null) === $old) {
+                $items[$i][$field] = $new;
+            }
+        }
+    }
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+    flock($fh, LOCK_UN);
+    fclose($fh);
+}
+
 /** Clears any reservation/loan on the item, freeing it back up. */
 function release_library_item($index, $actor = '') {
     $fh = fopen(LIBRARY_FILE, 'c+');
