@@ -1,7 +1,8 @@
 [
     {
         "title": "13th Age – Gamemaster's Guide",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Vodnik za igralnega mojstra, D20 fantazija",
         "link": "https:\/\/pelgranepress.com\/product\/13th-age-gamemasters-guide\/",
         "image": "https:\/\/pelgranepress.com\/wp-content\/uploads\/2025\/07\/PEL13A203-scaled.jpg",
@@ -12,7 +13,8 @@
     },
     {
         "title": "13th Age – Heroes' Handbook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Priročnik za igralce, D20 fantazija",
         "link": "https:\/\/pelgranepress.com\/product\/13th-age-heroes-handbook\/",
         "image": "https:\/\/pelgranepress.com\/wp-content\/uploads\/2025\/07\/PEL13A202-scaled.jpg",
@@ -23,7 +25,8 @@
     },
     {
         "title": "Alien – Building Better Worlds",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Peskovniška kolonizatorska kampanja za Alien RPG",
         "link": "https:\/\/www.drivethrurpg.com\/en\/product\/453785\/alien-rpg-building-better-worlds",
         "image": "",
@@ -34,7 +37,8 @@
     },
     {
         "title": "Alien – Colonial Marines Operations Manual",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Priročnik za kolonialne marince, Alien RPG",
         "link": "https:\/\/www.drivethrurpg.com\/en\/product\/356935\/alien-rpg-colonial-marines-operations-manual",
         "image": "https:\/\/modiphius.net\/cdn\/shop\/products\/alien-rpg-colonial-marines-operations-manual-alien-rpg-free-league-publishing-613893.jpg",
@@ -45,7 +49,8 @@
     },
     {
         "title": "Alien – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Znanstvenofantastična preživetvena grozljivka",
         "link": "https:\/\/modiphius.net\/en-us\/products\/alien-rpg-core-rulebook",
         "image": "https:\/\/modiphius.net\/cdn\/shop\/products\/1-Cover-ALIEN-FLAFALE002.png",
@@ -56,7 +61,8 @@
     },
     {
         "title": "Alien – Destroyer of Worlds",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Filmski grozljivi scenarij za marince",
         "link": "https:\/\/modiphius.net\/en-us\/products\/alien-rpg-destroyer-of-worlds",
         "image": "https:\/\/modiphius.net\/cdn\/shop\/products\/Destroyer_of_Worlds_mockup.jpg",
@@ -67,7 +73,8 @@
     },
     {
         "title": "Alien – Heart of Darkness",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Grozljiv spust v norost",
         "link": "https:\/\/modiphius.net\/en-us\/products\/alien-rpg-heart-of-darkness",
         "image": "https:\/\/modiphius.net\/cdn\/shop\/products\/alien-rpg-heart-of-darkness-alien-rpg-free-league-publishing-629409.jpg",
@@ -78,7 +85,8 @@
     },
     {
         "title": "Alien – Rapture Protocol",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Grozljiva pustolovščina, saga o Jeremiahu",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/alien-rpg-2\/rapture-protocol\/",
         "image": "https:\/\/www.goblingaming.co.uk\/cdn\/shop\/files\/RaptureRPG.jpg",
@@ -89,7 +97,8 @@
     },
     {
         "title": "Alien – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Začetniški komplet grozljivke Alien",
         "link": "https:\/\/modiphius.net\/en-us\/products\/alien-rpg-starter-set",
         "image": "https:\/\/modiphius.net\/cdn\/shop\/products\/TFL_starterset_ennies.jpg",
@@ -100,7 +109,8 @@
     },
     {
         "title": "Alien RPG Evolved Edition – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Prenovljena osnovna pravila znanstvenofant. grozljivke",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/alien-rpg-2\/evolved-edition-core-rulebook\/",
         "image": "https:\/\/www.goblingaming.co.uk\/cdn\/shop\/files\/Alien-rpg-2e-cover.webp",
@@ -111,7 +121,8 @@
     },
     {
         "title": "Alien RPG Evolved Edition – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Začetniški komplet prenovljene Alien grozljivke",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/alien-rpg-2\/evolved-edition-starter-set\/",
         "image": "https:\/\/www.goblingaming.co.uk\/cdn\/shop\/files\/FLFALE021_cover_fbf9.avif",
@@ -123,6 +134,7 @@
     {
         "title": "Alien: Out of the Shadows",
         "type": "book",
+        "genre": "scifi",
         "description": "Roman o ksenomorfih, pred filmom Aliens",
         "link": "https:\/\/titanbooks.com\/7683-alien-out-of-the-shadows-book-1\/",
         "image": "https:\/\/m.media-amazon.com\/images\/S\/compressed.photo.goodreads.com\/books\/1364852849i\/17672008.jpg",
@@ -134,6 +146,7 @@
     {
         "title": "Alien: River of Pain",
         "type": "book",
+        "genre": "scifi",
         "description": "Roman o katastrofi kolonije Hadley's Hope",
         "link": "https:\/\/titanbooks.com\/6486-alien-river-of-pain-book-3\/",
         "image": "https:\/\/m.media-amazon.com\/images\/S\/compressed.photo.goodreads.com\/books\/1414349873i\/21432866.jpg",
@@ -145,6 +158,7 @@
     {
         "title": "Alien: Sea of Sorrows",
         "type": "book",
+        "genre": "scifi",
         "description": "Roman o ksenomorfih, dediščina Ripley",
         "link": "https:\/\/titanbooks.com\/7686-alien-sea-of-sorrows-book-2\/",
         "image": "https:\/\/m.media-amazon.com\/images\/S\/compressed.photo.goodreads.com\/books\/1407250022i\/18772460.jpg",
@@ -155,7 +169,8 @@
     },
     {
         "title": "Ashes Without Number",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "OSR peskovniški RPG po apokalipsi",
         "link": "https:\/\/www.drivethrurpg.com\/en\/product\/526065\/ashes-without-number",
         "image": "https:\/\/sine-nomine-publishing.myshopify.com\/cdn\/shop\/files\/thumb1_1024x1024.jpg",
@@ -166,7 +181,8 @@
     },
     {
         "title": "Blade Runner RPG – Asset Pack",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Noir orodja za igralnega mojstra",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/blade-runner-rpg\/asset-pack\/",
         "image": "https:\/\/travellingman.com\/cdn\/shop\/files\/Asset-Pack-and-Solo-Mode-cover_1024x1024.webp",
@@ -177,7 +193,8 @@
     },
     {
         "title": "Blade Runner RPG – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Neo-noir RPG o lovu na replikante",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/blade-runner-rpg\/core-rulebook\/",
         "image": "https:\/\/modiphius.net\/cdn\/shop\/products\/blade-runner-rpg-core-rulebook-standard-blade-runner-free-league-publishing-441098.jpg",
@@ -188,7 +205,8 @@
     },
     {
         "title": "Blade Runner RPG – Fiery Angels \/ Case File 02",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Razširitev, neo-noir preiskava replikantov",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/blade-runner-rpg\/fiery-angels\/",
         "image": "https:\/\/www.miniaturemarket.com\/media\/33\/6c\/c3\/1752220014\/flfblr007.jpg",
@@ -199,7 +217,8 @@
     },
     {
         "title": "Blade Runner RPG – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Začetniški komplet, neo-noir detektiv",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/blade-runner-rpg\/starter-set\/",
         "image": "https:\/\/modiphius.us\/cdn\/shop\/products\/blade-runner-rpg-starter-set-blade-runner-free-league-publishing-859942_1024x.jpg?v=1670857797",
@@ -210,7 +229,8 @@
     },
     {
         "title": "Blades in the Dark",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Ropi in tolpe, industrijska fantazija",
         "link": "https:\/\/evilhat.com\/product\/blades-in-the-dark\/",
         "image": "https:\/\/www.miniaturemarket.com\/media\/25\/90\/2d\/1752212164\/ehp0030.jpg",
@@ -221,7 +241,8 @@
     },
     {
         "title": "Call of Cthulhu – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "horror",
         "description": "Začetniški komplet, kozmična grozljivka",
         "link": "https:\/\/www.chaosium.com\/call-of-cthulhu-starter-set\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-9zhx02uo\/products\/2074\/images\/6065\/CoC-starter-front_-_700x900__01116.1739531679.500.659.png?c=2",
@@ -232,7 +253,8 @@
     },
     {
         "title": "Coriolis: The Great Dark – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Pulp RPG o vesoljskem raziskovanju",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/coriolis\/core-rulebook\/",
         "image": "https:\/\/cdn1.philibertnet.com\/775405-large_default\/coriolis-the-great-dark-core-rules-9789189765597.jpg",
@@ -243,7 +265,8 @@
     },
     {
         "title": "Coriolis: The Great Dark – Flowers of Algorab",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Kampanja raziskovanja razvalin v vesolju",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/coriolis\/the-great-dark-flowers-of-algorab\/",
         "image": "https:\/\/cdn1.philibertnet.com\/819365-thickbox_default\/coriolis-the-great-dark-the-flowers-of-algorab-9789189765610.jpg",
@@ -254,7 +277,8 @@
     },
     {
         "title": "Crown & Skull – Book I",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Kockarski RPG, temna fantazija",
         "link": "https:\/\/www.runehammer.online\/online-store\/Crown-&-Skull-RPG-Volume-1-Basic-Edition-p568238576",
         "image": "https:\/\/static.wixstatic.com\/media\/1f533d_91ff9a0acf534ab0a411b0a46c786d95~mv2.jpg",
@@ -265,7 +289,8 @@
     },
     {
         "title": "Crown & Skull – Book II",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Razširitev, poln zmajev",
         "link": "https:\/\/www.runehammer.online\/online-store\/Crown-&-Skull-RPG-Volume-2-p708092791",
         "image": "",
@@ -276,7 +301,8 @@
     },
     {
         "title": "Curse of Strahd",
-        "type": "game",
+        "type": "system",
+        "genre": "horror",
         "description": "Klasična gotska vampirska kampanja",
         "link": "https:\/\/wpn.wizards.com\/en\/products\/curse-of-strahd",
         "image": "https:\/\/images.ctfassets.net\/0piqveu8x9oj\/2GHo4NkUW6Y7zE38wopm9u\/58140fc6b7586964d2491653295979cd\/wpn_product_curseofstrahd.jpg?q=80",
@@ -287,7 +313,8 @@
     },
     {
         "title": "CY_BORG",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Punk kiberpank propadli RPG",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/cy_borg\/core-rulebook\/",
         "image": "https:\/\/www.miniaturemarket.com\/media\/fb\/cc\/e6\/1752220119\/flfflw15.jpg",
@@ -298,7 +325,8 @@
     },
     {
         "title": "Dark Souls: The Roleplaying Game",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Neusmiljena temna fantazija, 5e RPG",
         "link": "https:\/\/steamforged.com\/pages\/dark-souls-roleplaying-games",
         "image": "https:\/\/steamforged.com\/cdn\/shop\/files\/DS_RPG-Render-10-LegalLines_1.png?v=1670251686&width=3000",
@@ -309,7 +337,8 @@
     },
     {
         "title": "Dagger in the Heart",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Kampanja za Heart, dungeon-punk",
         "link": "https:\/\/rowanrookanddecard.com\/product\/dagger-in-the-heart\/",
         "image": "https:\/\/rowanrookanddecard.com\/wp-content\/uploads\/2025\/02\/Dagger-in-the-Heart-cover.png",
@@ -320,7 +349,8 @@
     },
     {
         "title": "Domains of Dread",
-        "type": "game",
+        "type": "system",
+        "genre": "horror",
         "description": "Klasično gotsko grozljivo okolje",
         "link": "https:\/\/www.dmsguild.com\/en\/product\/17525\/ravenloft-domains-of-dread-2e",
         "image": "https:\/\/m.media-amazon.com\/images\/S\/compressed.photo.goodreads.com\/books\/1425097466i\/1007986.jpg",
@@ -331,7 +361,8 @@
     },
     {
         "title": "Dragonbane – Arkand",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Mestni priročnik, nordijska fantazija",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/dragonbane\/arkand-city-of-waves-and-flames-collectors-edition\/",
         "image": "https:\/\/gameroomplaza.com\/cdn\/shop\/files\/FLFDGB019_1024x1024.jpg?v=1777978704",
@@ -342,7 +373,8 @@
     },
     {
         "title": "Dragonbane – Bestiary",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Bestiarij, nordijska fantazija",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/dragonbane\/bestiary\/",
         "image": "https:\/\/www.miniaturemarket.com\/media\/07\/68\/74\/1752220049\/flfdgb010-a.jpg",
@@ -353,7 +385,8 @@
     },
     {
         "title": "Dragonbane – Book of Magic",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Razširitev čarovnij, nordijska fantazija",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/dragonbane\/book-of-magic\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-ua4dd\/products\/361801\/images\/543187\/Gamenerdzimagez902__67630.1782743063.380.500.png?c=2",
@@ -364,7 +397,8 @@
     },
     {
         "title": "Dragonbane – Core Rulebook \/ Mirth & Mayhem Roleplaying",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Osnovni komplet, nordijska fantazija",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/dragonbane\/dragonbane-core-set\/",
         "image": "https:\/\/www.miniaturemarket.com\/media\/8c\/cd\/70\/1752220024\/flfdgb001.jpg",
@@ -375,7 +409,8 @@
     },
     {
         "title": "Dragonbane – Path of Glory",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Klasična nordijska dungeon kampanja",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/dragonbane\/path-of-glory\/",
         "image": "",
@@ -386,7 +421,8 @@
     },
     {
         "title": "Draw Steel – Heroes, Book 01",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Zahteven taktični priročnik junakov",
         "link": "https:\/\/shop.mcdmproductions.com\/products\/draw-steel-heroes-hardcover-pdf",
         "image": "https:\/\/shop.mcdmproductions.com\/cdn\/shop\/files\/DrawSteel_Heroes_100x.png?v=1773949925",
@@ -397,7 +433,8 @@
     },
     {
         "title": "Draw Steel – Monsters, Book 02",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Taktični priročnik pošasti",
         "link": "https:\/\/shop.mcdmproductions.com\/products\/draw-steel-monsters-hardcover-pdf",
         "image": "https:\/\/shop.mcdmproductions.com\/cdn\/shop\/files\/DrawSteel_Monsters_100x.png?v=1773949925",
@@ -408,7 +445,8 @@
     },
     {
         "title": "Dungeon Master's Guide",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Priročnik za igralnega mojstra, D&D 5e (2024)",
         "link": "https:\/\/www.dndbeyond.com\/sources\/dnd\/dmg-2024",
         "image": "https:\/\/media.dndbeyond.com\/compendium-images\/dmg\/ui\/cover-art.jpg",
@@ -419,7 +457,8 @@
     },
     {
         "title": "Dungeon World",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "PbtA RPG, raziskovanje dungeonov",
         "link": "https:\/\/www.drivethrurpg.com\/product\/108028\/Dungeon-World",
         "image": "https:\/\/cf.geekdo-images.com\/cr3g9mbVy-ghRJvrocBFkg__small\/img\/G19iuDwEQ7nPFRmj1RNa3Cx0_vk=\/fit-in\/200x150\/filters:strip_icc()\/pic1477097.jpg",
@@ -431,6 +470,7 @@
     {
         "title": "Fantasy Art & RPG Maps",
         "type": "book",
+        "genre": "fantasy",
         "description": "Priročnik za risanje kart in fantazijske umetnosti",
         "link": "https:\/\/www.penguinrandomhouse.com\/books\/631201\/how-to-draw-fantasy-art-and-rpg-maps-by-jared-blando\/",
         "image": "https:\/\/images4.penguinrandomhouse.com\/cover\/9781440340246",
@@ -441,7 +481,8 @@
     },
     {
         "title": "Flee, Mortals! – The MCDM Monster Book",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Prenovljen priročnik pošasti za 5e",
         "link": "https:\/\/shop.mcdmproductions.com\/products\/flee-mortals-the-mcdm-monster-book-pdf",
         "image": "https:\/\/shop.mcdmproductions.com\/cdn\/shop\/products\/VEFlee_Mortals_cover_2aba2983-cd5e-4bdb-9c55-2fe889fc8583_100x.png?v=1773874693",
@@ -452,7 +493,8 @@
     },
     {
         "title": "Forbidden Lands – Book of Beasts",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Mračni nordijski bestiarij, ki ga lahko igraš",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/forbidden-lands\/book-of-beasts\/",
         "image": "https:\/\/modiphius.us\/cdn\/shop\/products\/0.FBLBookofBeastsmockup_1024x.jpg?v=1692907677",
@@ -463,7 +505,8 @@
     },
     {
         "title": "Forbidden Lands – Gamemaster's Guide",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Vodnik za IM, mračna preživetvena fantazija",
         "link": "https:\/\/leisuregames.com\/products\/forbidden-lands-gamemasters-guide",
         "image": "https:\/\/leisuregames.com\/cdn\/shop\/files\/forbidden-lands-gmg_large.webp?v=1693504705",
@@ -474,7 +517,8 @@
     },
     {
         "title": "Forbidden Lands – Player's Handbook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Pravila za igralce, mračna preživetvena fantazija",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/forbidden-lands\/players-handbook\/",
         "image": "https:\/\/free-league-publishing.myshopify.com\/cdn\/shop\/products\/Players_Handbooks_300x300.jpg?v=1548773146",
@@ -485,7 +529,8 @@
     },
     {
         "title": "Forbidden Lands Core \/ Boxed Set",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Klasičen mračni preživetveni peskovniški RPG",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/forbidden-lands\/core-boxed-set\/",
         "image": "https:\/\/free-league-publishing.myshopify.com\/cdn\/shop\/products\/FBL_ENG_box_standing_awards_1024x1024.jpg?v=1566315597",
@@ -496,7 +541,8 @@
     },
     {
         "title": "HEART: The City Beneath",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Nočnomorski RPG, mesto pod mestom",
         "link": "https:\/\/rowanrookanddecard.com\/product\/heart-the-city-beneath-rpg\/",
         "image": "https:\/\/rowanrookanddecard.com\/wp-content\/uploads\/2020\/04\/heart-rt-hk.jpg",
@@ -507,7 +553,8 @@
     },
     {
         "title": "Hull Breach Vol. 1",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Antologija za Mothership, vesoljska grozljivka",
         "link": "https:\/\/www.tuesdayknightgames.com\/products\/hull-breach",
         "image": "https:\/\/www.tuesdayknightgames.com\/cdn\/shop\/files\/wholesale_hullbreach_mockup_TRANSPARENT.png?v=1704902840",
@@ -519,6 +566,7 @@
     {
         "title": "Impro – Keith Johnstone",
         "type": "book",
+        "genre": "other",
         "description": "Klasična knjiga o teoriji improvizacije",
         "link": "https:\/\/www.routledge.com\/Impro-Improvisation-and-the-Theatre\/Johnstone\/p\/book\/9780878301171",
         "image": "https:\/\/covers.openlibrary.org\/b\/id\/672726-L.jpg",
@@ -530,6 +578,7 @@
     {
         "title": "Impro for Storytellers – Keith Johnstone",
         "type": "book",
+        "genre": "other",
         "description": "Gledališki športi in improvizirano pripovedovanje",
         "link": "https:\/\/www.routledge.com\/Impro-for-Storytellers\/Johnstone\/p\/book\/9780878301058",
         "image": "https:\/\/covers.openlibrary.org\/b\/id\/672717-L.jpg",
@@ -540,7 +589,8 @@
     },
     {
         "title": "Index Card RPG Core",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Hiter RPG na indeks kartah, poln plena",
         "link": "https:\/\/www.runehammer.online\/index-card-rpg",
         "image": "https:\/\/static.wixstatic.com\/media\/1f533d_7af1aa9866e94ba8989113203994765a~mv2.webp\/v1\/fill\/w_473,h_710,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto\/4020437569.webp",
@@ -551,7 +601,8 @@
     },
     {
         "title": "Index Card RPG – Game Mastery \/ GM material",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "ICRPG orodja in tabele za IM",
         "link": "https:\/\/www.drivethrurpg.com\/en\/product\/547805\/icrpg-power-tools-game-mastery-book",
         "image": "",
@@ -562,7 +613,8 @@
     },
     {
         "title": "Monster of the Week",
-        "type": "game",
+        "type": "system",
+        "genre": "horror",
         "description": "Akcijsko-grozljiv RPG o lovu na pošasti",
         "link": "https:\/\/evilhat.com\/product\/monster-of-the-week\/",
         "image": "https:\/\/evilhat.com\/wp-content\/uploads\/2023\/01\/MOTW-HARDCOVER-COVER-RGB-backdrop.webp",
@@ -573,7 +625,8 @@
     },
     {
         "title": "Monster Manual",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Osnovni bestiarij za D&D 5e",
         "link": "https:\/\/dndstore.wizards.com\/us\/product\/1001659\/2024-monster-manual-digital-physical-bundle",
         "image": "https:\/\/cdn-prod.scalefast.com\/public\/assets\/img\/resized\/wizardsofthecoast-dnd-beyond\/0af9b604178894c2a133fdf9cce751ef_600_KR.png",
@@ -584,7 +637,8 @@
     },
     {
         "title": "Mordenkainen's Tome of Foes",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "D&D večvesoljska zgodovina in pošasti",
         "link": "https:\/\/www.dndbeyond.com\/sources\/dnd\/mtof",
         "image": "https:\/\/www.dndbeyond.com\/attachments\/3\/819\/mtofcover.jpg",
@@ -595,7 +649,8 @@
     },
     {
         "title": "Mothership Sci-Fi Horror RPG",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Vesoljska grozljivka, preživetje v vesolju",
         "link": "https:\/\/www.tuesdayknightgames.com\/pages\/mothership-rpg",
         "image": "https:\/\/www.tuesdayknightgames.com\/cdn\/shop\/files\/Mothership_RPG_Core_Set.jpg?v=1784392837&width=1080",
@@ -606,7 +661,8 @@
     },
     {
         "title": "Mutant: Genlab Alpha",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Razširitev, mutirane živali po apokalipsi",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/mutant-year-zero\/genlab-alpha-core-rulebook\/",
         "image": "https:\/\/free-league-publishing.myshopify.com\/cdn\/shop\/products\/genlab_alpha_mockup_small_dc4eb720-3a9c-46ba-8ae7-71a7194e4a54_1024x1024.jpg?v=1502797109",
@@ -617,7 +673,8 @@
     },
     {
         "title": "Mutant: Year Zero",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Preživetveni RPG mutantov po apokalipsi",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/mutant-year-zero\/core-rulebook\/",
         "image": "https:\/\/free-league-publishing.myshopify.com\/cdn\/shop\/products\/rulebook_year_zero_35a42709-466c-4f14-b8f2-cb035cb5dc73_1024x1024.jpg?v=1542893440",
@@ -628,7 +685,8 @@
     },
     {
         "title": "Mythic Bastionland",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Artušovski vitezi, heksagonalno raziskovanje",
         "link": "https:\/\/chrismcdee.itch.io\/mythic-bastionland",
         "image": "https:\/\/img.itch.zone\/aW1nLzIwMjI4OTExLnBuZw==\/original\/xxDR3O.png",
@@ -639,7 +697,8 @@
     },
     {
         "title": "Nimble – A Fast, Tactical, 5e-Compatible TTRPG",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Poenostavljen taktični RPG, združljiv s 5e",
         "link": "https:\/\/nimblerpg.com\/pages\/nimble-5e",
         "image": "https:\/\/nimblerpg.com\/cdn\/shop\/files\/nimble5e.jpg?v=1730269879&width=1500",
@@ -650,7 +709,8 @@
     },
     {
         "title": "Old-School Essentials – Advanced Fantasy Expansion Set",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Razširitev naprednih razredov in pošasti, OSR",
         "link": "https:\/\/necroticgnome.com\/products\/old-school-essentials-advanced-fantasy-box-set",
         "image": "https:\/\/necroticgnome.com\/cdn\/shop\/products\/AdvancedBoxMockup.png?v=1633692637&width=1445",
@@ -661,7 +721,8 @@
     },
     {
         "title": "Old-School Essentials – Classic Game Set",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Klasičen OSR retroklon v slogu B\/X",
         "link": "https:\/\/necroticgnome.com\/products\/old-school-essentials-classic-fantasy-box-set",
         "image": "https:\/\/necroticgnome.com\/cdn\/shop\/products\/ClassicBoxMockup_5a63fa0b-2384-44ed-93a0-75720ee7c785.png?v=1633693655&width=1445",
@@ -672,7 +733,8 @@
     },
     {
         "title": "Outgunned",
-        "type": "game",
+        "type": "system",
+        "genre": "other",
         "description": "Filmski akcijski RPG o ropih",
         "link": "https:\/\/twolittlemice.net\/outgunned\/",
         "image": "https:\/\/i0.wp.com\/twolittlemice.net\/wp-content\/uploads\/2024\/01\/Cover_OG_Site.jpg?resize=1080%2C608&ssl=1",
@@ -683,7 +745,8 @@
     },
     {
         "title": "Pathfinder Beginner Box",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Začetniški komplet za učenje Pathfinderja",
         "link": "https:\/\/paizo.com\/pathfinder\/beginnerbox",
         "image": "https:\/\/cdn.paizo.com:443\/d960ad1b-9967-00f9-1158-72274b18312d\/f5892bfb-b783-494e-ab01-45a26beb1b69\/BeginnerBoxOverlay.png?w=960",
@@ -694,7 +757,8 @@
     },
     {
         "title": "Pathfinder Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Osnovna pravila, originalni Pathfinder 2E",
         "link": "https:\/\/store.paizo.com\/pathfinder-core-rulebook\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-e0sdfpgiwh\/images\/stencil\/1280x1280\/products\/13806\/467\/H2_5tOuE__42476.1755060900.jpg?c=1",
@@ -705,7 +769,8 @@
     },
     {
         "title": "Pathfinder GM Core",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Prenovljen priročnik za igralnega mojstra, PF2e",
         "link": "https:\/\/store.paizo.com\/pathfinder-gm-core\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-e0sdfpgiwh\/images\/stencil\/1280x1280\/products\/13792\/459\/h3Ytah0u__65673.1755063314.jpg?c=1",
@@ -716,7 +781,8 @@
     },
     {
         "title": "Pathfinder Monster Core",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Prenovljen bestiarij pošasti, PF2e",
         "link": "https:\/\/store.paizo.com\/pathfinder-monster-core\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-e0sdfpgiwh\/images\/stencil\/1280x1280\/products\/13793\/471\/9JClCDxL__69900.1755063571.jpg?c=1",
@@ -727,7 +793,8 @@
     },
     {
         "title": "Pathfinder Player Core",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Prenovljen priročnik za igralce, PF2e",
         "link": "https:\/\/store.paizo.com\/pathfinder-player-core\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-e0sdfpgiwh\/images\/stencil\/1280x1280\/products\/13791\/458\/XmlXLh1R__42781.1757988737.jpg?c=1",
@@ -738,7 +805,8 @@
     },
     {
         "title": "Pathfinder Player Core 2",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Druga knjiga možnosti za igralce, PF2e",
         "link": "https:\/\/store.paizo.com\/pathfinder-player-core-2\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-e0sdfpgiwh\/images\/stencil\/1280x1280\/products\/184\/472\/2P9NAHsZ__09634.1755061996.jpg?c=1",
@@ -749,7 +817,8 @@
     },
     {
         "title": "Pendragon – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Viteštvo in tragedija, artušovska Britanija",
         "link": "https:\/\/www.chaosium.com\/pendragon-core-rulebook-hardcover\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-9zhx02uo\/products\/2413\/images\/6075\/Pendragon_Core_Rulebook_-_Front_Cover_-_700x900__17451.1714992659.500.659.png?c=2",
@@ -760,7 +829,8 @@
     },
     {
         "title": "Pendragon – Gamemaster's Handbook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Orodja za IM, artušovske kampanje",
         "link": "https:\/\/www.chaosium.com\/pendragon-gamemasters-handbook-hardcover\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-9zhx02uo\/products\/2452\/images\/6372\/Pendragon_Gamemasters_Handbook_1_Front_Cover_700x912__80607.1741970362.500.659.png?c=2",
@@ -771,7 +841,8 @@
     },
     {
         "title": "Pendragon – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Začetniški komplet, vitezi Camelota",
         "link": "https:\/\/www.chaosium.com\/pendragon-starter-set\/",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-9zhx02uo\/products\/2383\/images\/5796\/Box_Front_Cover__84364.1686641096.500.659.png?c=2",
@@ -782,7 +853,8 @@
     },
     {
         "title": "Player's Handbook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Osnovna pravila za igralce, D&D 5e (2024)",
         "link": "https:\/\/www.dndbeyond.com\/sources\/dnd\/phb-2024",
         "image": "https:\/\/media.dndbeyond.com\/compendium-images\/phb\/MKDHZ1nxSXDDLOw2\/phb-2024-cover.jpeg",
@@ -793,7 +865,8 @@
     },
     {
         "title": "Shadow of the Weird Wizard",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Mračna fantazija, dedič Demonskega gospoda",
         "link": "https:\/\/schwalbentertainment.com\/shadow-of-the-weird-wizard\/",
         "image": "https:\/\/schwalbentertainment.com\/wp-content\/uploads\/2024\/07\/SWW-Cover.jpg",
@@ -804,7 +877,8 @@
     },
     {
         "title": "Shadowdark RPG",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "OSR raziskovanje dungeonov ob baklah",
         "link": "https:\/\/www.thearcanelibrary.com\/products\/shadowdark-rpg",
         "image": "https:\/\/www.thearcanelibrary.com\/cdn\/shop\/files\/Shadowdark_RPG_Hardcover_Book_5000x.jpg?v=1725139026",
@@ -815,7 +889,8 @@
     },
     {
         "title": "Secrets of the Weird Wizard",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Priročnik in bestiarij za IM, Weird Wizard",
         "link": "https:\/\/schwalbentertainment.com\/2024\/02\/25\/secrets-of-the-weird-wizard\/",
         "image": "https:\/\/schwalbentertainment.com\/wp-content\/uploads\/2024\/08\/Secrets-of-the-Weird-Wizard.jpg",
@@ -826,7 +901,8 @@
     },
     {
         "title": "Stars Without Number",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "OSR znanstvenofantastični peskovniški RPG",
         "link": "https:\/\/sine-nomine-publishing.myshopify.com\/products\/stars-without-number-revised",
         "image": "https:\/\/sine-nomine-publishing.myshopify.com\/cdn\/shop\/products\/JeffBrown_COVER-Thumbnail_large.jpg?v=1562478808",
@@ -837,7 +913,8 @@
     },
     {
         "title": "Storms Over Stimburgh",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Pomorska razširitev za Streets of Peril",
         "link": "https:\/\/thebrokenblade.com\/store\/ols\/products\/storms-over-sturmburgh-digital",
         "image": "",
@@ -848,7 +925,8 @@
     },
     {
         "title": "Streets of Peril: Fantasy Roleplaying",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Temna renesansa, meč in čarovnija",
         "link": "https:\/\/thebrokenblade.com\/store\/ols\/products\/streets-of-peril-fantasy-roleplaying",
         "image": "",
@@ -859,7 +937,8 @@
     },
     {
         "title": "Tales from the Yawning Portal",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Zbirka klasičnih D&D dungeon pustolovščin",
         "link": "https:\/\/marketplace.dndbeyond.com\/adventures\/tales-from-the-yawning-portal",
         "image": "https:\/\/cdn.media.amplience.net\/i\/wizardsprod\/tales-from-the-yawning-portal_Physical_EN?w=320&fmt=auto",
@@ -870,7 +949,8 @@
     },
     {
         "title": "Tasha's Cauldron of Everything",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Razširitev za igralce in IM, D&D 5e",
         "link": "https:\/\/www.dndbeyond.com\/sources\/dnd\/tcoe",
         "image": "https:\/\/media.dndbeyond.com\/compendium-images\/tcoe\/0gqawlEa2tjXGxpc\/tasha_cover.jpg",
@@ -882,6 +962,7 @@
     {
         "title": "The Monsters Know What They're Doing – Keith Ammann",
         "type": "book",
+        "genre": "fantasy",
         "description": "Zbirka esejev o taktiki D&D pošasti",
         "link": "https:\/\/www.simonandschuster.com\/books\/The-Monsters-Know-What-Theyre-Doing\/Keith-Ammann\/The-Monsters-Know-What-They-re-Doing\/9781982122669",
         "image": "https:\/\/upload.wikimedia.org\/wikipedia\/en\/f\/fa\/Cover_of_the_Monsters_KNow_What_They_Are_Doing.png",
@@ -892,7 +973,8 @@
     },
     {
         "title": "The One Ring – Roleplaying in the World of The Lord of the Rings",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Upanja poln RPG v Medzemlji",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/the-one-ring\/core-rules-2\/",
         "image": "",
@@ -903,7 +985,8 @@
     },
     {
         "title": "The One Ring – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Začetniški komplet, pustolovščine hobitov iz Shirea",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/the-one-ring\/starter-set\/",
         "image": "",
@@ -915,6 +998,7 @@
     {
         "title": "The Practical Guide to Becoming a Great Gamemaster",
         "type": "book",
+        "genre": "other",
         "description": "Nasveti za IM, ne glede na sistem",
         "link": "https:\/\/www.greatgamemaster.com\/dm\/product\/the-practical-guide-to-becoming-a-great-gm-digital\/",
         "image": "https:\/\/www.greatgamemaster.com\/dm\/wp-content\/uploads\/2022\/07\/pdf-great-gm.avif",
@@ -925,7 +1009,8 @@
     },
     {
         "title": "The Walking Dead Universe RPG – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Preživetvena zombi grozljivka",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/the-walking-dead-universe-roleplaying-game\/core-rules\/",
         "image": "",
@@ -936,7 +1021,8 @@
     },
     {
         "title": "The Walking Dead Universe RPG – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Začetniški komplet, zombi apokalipsa",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/the-walking-dead-universe-roleplaying-game\/starter-set\/",
         "image": "https:\/\/freeleaguepublishing.com\/wp-content\/uploads\/2023\/11\/TWD_core_box_top_plano.jpg",
@@ -947,7 +1033,8 @@
     },
     {
         "title": "Tome of Beasts II",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "400 novih pošasti za D&D",
         "link": "https:\/\/koboldpress.com\/tome-of-beasts-2\/",
         "image": "https:\/\/lionhearthobby.com\/cdn\/shop\/files\/kobold-press-tome-of-beasts-2__23152.1728062604.1280.1280_8b9a4b72-65b9-427f-8564-b9a775d38d7a.jpg?v=1754008315",
@@ -958,7 +1045,8 @@
     },
     {
         "title": "Twilight: 2000 – Core Set",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Preživetje v 3. svetovni vojni, alternativna zgodovina",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/twilight-2000\/core-set\/",
         "image": "https:\/\/freeleaguepublishing.com\/wp-content\/uploads\/2024\/01\/Twilight_2000_Packshot_2D.jpg",
@@ -969,7 +1057,8 @@
     },
     {
         "title": "Twilight: 2000 – Hostile Waters",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Pomorska razširitev, poplavljena apokalipsa",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/twilight-2000\/hostile-waters\/",
         "image": "https:\/\/freeleaguepublishing.com\/wp-content\/uploads\/2024\/03\/T2K_Hostile_Waters_box_top_small.jpg",
@@ -980,7 +1069,8 @@
     },
     {
         "title": "Twilight: 2000 – The Black Madonna",
-        "type": "game",
+        "type": "system",
+        "genre": "postapo",
         "description": "Kampanja na Poljskem, spletke 3. svetovne vojne",
         "link": "https:\/\/freeleaguepublishing.com\/shop\/twilight-2000\/the-black-madonna\/",
         "image": "https:\/\/freeleaguepublishing.com\/wp-content\/uploads\/2024\/03\/T2K_The_Black_Madonna_box_top_small.jpg",
@@ -991,7 +1081,8 @@
     },
     {
         "title": "Vampire: The Masquerade",
-        "type": "game",
+        "type": "system",
+        "genre": "horror",
         "description": "Gotsko-pankovska vampirska politika, 5. izdaja",
         "link": "https:\/\/store.worldofdarkness.com\/products\/vampire-the-masquerade-5th-edition-core-book.html",
         "image": "https:\/\/cdn11.bigcommerce.com\/s-d692ob2khy\/products\/1328\/images\/4186\/Vtm_v5_cre__10319.1599514343.1280.1280__06611.1599522068.1280.1280__91678__32160.1669120834.386.513.png?c=1",
@@ -1002,7 +1093,8 @@
     },
     {
         "title": "Van Richten's Guide to Ravenloft",
-        "type": "game",
+        "type": "system",
+        "genre": "horror",
         "description": "Gotski grozljivi priročnik za D&D",
         "link": "https:\/\/wpn.wizards.com\/en\/products\/van-richtens-guide-to-ravenloft",
         "image": "https:\/\/images.ctfassets.net\/0piqveu8x9oj\/4eL94A68KxUUpPgS1UsrGI\/ef03a5503d0008c8ea663e9e17c483a3\/dnd_vgr_stdcvr-front_copy.png",
@@ -1013,7 +1105,8 @@
     },
     {
         "title": "Volo's Guide to Monsters",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Razširitev zgodovine pošasti za D&D",
         "link": "https:\/\/wpn.wizards.com\/en\/products\/volos-guide-to-monsters-",
         "image": "https:\/\/images.ctfassets.net\/0piqveu8x9oj\/uFtWQfcyl6cS2WkezvTvt\/c46d279c05a6fa2f8ca409e6f8ba8daf\/wpn_volos_guide_to_monsters_icon.jpg?w=160&h=160&fit=pad",
@@ -1024,7 +1117,8 @@
     },
     {
         "title": "Wages of Sin",
-        "type": "game",
+        "type": "system",
+        "genre": "scifi",
         "description": "Orodja za lovce na glave, vesoljska grozljivka",
         "link": "https:\/\/www.backerkit.com\/c\/projects\/tuesday-knight-games\/mothership-wages-of-sin",
         "image": "https:\/\/www.lawod.com\/wp-content\/uploads\/2025\/05\/Mothership-WAGES-OF-SIN-–-The-Ultimate-Bounty-Hunting-Expansion-for-Sci-Fi-Horror-RPG-Fans.webp",
@@ -1035,7 +1129,8 @@
     },
     {
         "title": "War Stories: A World War 2 RPG",
-        "type": "game",
+        "type": "system",
+        "genre": "other",
         "description": "Surov bojni RPG druge svetovne vojne",
         "link": "https:\/\/firelockgames.com\/products\/war-stories-a-world-war-2-rpg-rulebook",
         "image": "https:\/\/firelockgames.com\/cdn\/shop\/files\/WS-Core-Book.png?v=1730232511&width=1946",
@@ -1046,7 +1141,8 @@
     },
     {
         "title": "Warhammer Fantasy Roleplay – Core Rulebook",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Klasičen mračni fantazijski RPG",
         "link": "https:\/\/cubicle7games.com\/en_US\/warhammer-fantasy-roleplay-rulebook",
         "image": "https:\/\/elementgames.co.uk\/images\/products\/57543\/68212-large.jpg",
@@ -1057,7 +1153,8 @@
     },
     {
         "title": "Warhammer Fantasy Roleplay – Starter Set",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Začetniški komplet, mračna fantazija",
         "link": "https:\/\/cubicle7games.com\/en_US\/warhammer-fantasy-starter-set",
         "image": "https:\/\/elementgames.co.uk\/images\/products\/57552\/68211-large.jpg",
@@ -1068,7 +1165,8 @@
     },
     {
         "title": "Waterdeep: Dragon Heist",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Mestna roparska pustolovščina za D&D",
         "link": "https:\/\/wpn.wizards.com\/en\/products\/waterdeep-dragon-heist",
         "image": "https:\/\/images.ctfassets.net\/0piqveu8x9oj\/34yV600FWf4aTCwS2ftfPC\/76289ffb349a314cbf1582da0f99b5c7\/6voed6j9ht.png?w=300&h=300&fit=pad",
@@ -1079,7 +1177,8 @@
     },
     {
         "title": "Worlds Without Number",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "OSR peskovniška fantazijska orodja",
         "link": "https:\/\/sine-nomine-publishing.myshopify.com\/collections\/worlds-without-number",
         "image": "https:\/\/sine-nomine-publishing.myshopify.com\/cdn\/shop\/products\/WWN_Cover_Thumb_87a67c66-e845-47d0-837a-061e9b4f5454_1024x1024.jpg?v=1626288132",
@@ -1090,7 +1189,8 @@
     },
     {
         "title": "Wolves of God",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Zgodovinska fantazija, temni srednji vek Anglije",
         "link": "https:\/\/www.drivethrurpg.com\/en\/product\/308470\/wolves-of-god-adventures-in-dark-ages-england",
         "image": "",
@@ -1101,7 +1201,8 @@
     },
     {
         "title": "Xanathar's Guide to Everything",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Razširitev podrazredov in veščin za D&D",
         "link": "https:\/\/wpn.wizards.com\/en\/products\/xanathars-guide-to-everything",
         "image": "https:\/\/images.ctfassets.net\/0piqveu8x9oj\/7o7FA3V5SOthXW2hBxyaKc\/5f37926147c31c12d094c850f5ac49ef\/XGTE-front-cover-2.png",
@@ -1112,10 +1213,11 @@
     },
     {
         "title": "Zweihänder: Grim & Perilous RPG",
-        "type": "game",
+        "type": "system",
+        "genre": "fantasy",
         "description": "Mračen d100 retroklon, temna fantazija",
         "link": "https:\/\/publishing.andrewsmcmeel.com\/zweihanderrpg\/",
-        "image": "https:\/\/publishing.andrewsmcmeel.com\/wp-content\/uploads\/2020\/04\/ZweihanderRevised-scaled.jpg",
+        "image": "https:\/\/upload.wikimedia.org\/wikipedia\/en\/5\/5e\/Zweih%C3%A4nder_RPG_cover.jpg?utm_source=en.wikipedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
         "reserved_by": null,
         "reserved_at": null,
         "approved_by": null,

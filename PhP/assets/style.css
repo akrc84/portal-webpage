@@ -99,7 +99,11 @@ body {
   gap: 1rem 1.5rem;
   padding: 0 1.5rem;
   background: transparent;
+  /* The sticky header is transparent and full-width: let clicks on its empty area reach the
+     content scrolled underneath (e.g. the manage tabs); only the logo and menu catch clicks. */
+  pointer-events: none;
 }
+#site-header > * { pointer-events: auto; }
 
 .site-brand {
   display: flex;
@@ -574,10 +578,22 @@ body {
   min-height: 1.2rem;
 }
 
+/* ── Home page contact cards ───────────────────────────────────── */
+.contact-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.contact-card { text-align: center; }
+.contact-link {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  color: var(--gold-light);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contact-link:hover { color: var(--parchment); text-decoration: underline; }
+
 /* ── User management rows ──────────────────────────────────────── */
 .user-row {
   display: grid;
-  grid-template-columns: 1fr 180px 80px 90px;
+  grid-template-columns: 1fr 180px auto;
   gap: 1rem;
   align-items: center;
   padding: .7rem 0;
@@ -589,6 +605,7 @@ body {
   color: var(--gold-light);
 }
 .role-save-btn {
+  margin-left: 0;
   padding: .5rem 1rem;
   font-size: .72rem;
 }
@@ -644,7 +661,7 @@ body {
 
 .event-manage-row .library-edit-fields {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 150px 170px 1fr;
   gap: .6rem;
   align-items: start;
 }
@@ -718,10 +735,12 @@ body {
 .library-search-form {
   display: flex;
   gap: .8rem;
-  max-width: 480px;
+  flex-wrap: wrap;
+  max-width: 820px;
   margin: 0 auto 2rem;
 }
-.library-search-form .rune-input { flex: 1; }
+.library-search-form .rune-input { flex: 1 1 220px; }
+.library-search-form .rune-select { flex: 0 1 180px; }
 .library-search-form .btn-secondary { margin-left: 0; }
 .library-empty-note {
   text-align: center;
@@ -732,6 +751,7 @@ body {
 
 @media (max-width: 480px) {
   .library-search-form { flex-direction: column; }
+  .library-search-form > * { flex: none; }
 }
 
 /* ── Login page sign-up reveal (no JS needed — :target does the work) ─ */
@@ -740,6 +760,17 @@ body {
 }
 #signup-section:target {
   display: block;
+}
+#reset-section { display: none; }
+#reset-section:target { display: block; }
+.temp-password {
+  display: block;
+  font-family: 'Courier New', monospace;
+  font-size: 1.4rem;
+  letter-spacing: .15em;
+  color: var(--parchment);
+  margin: .6rem 0;
+  user-select: all;
 }
 
 /* ── Events calendar page ──────────────────────────────────────── */
@@ -819,6 +850,21 @@ body {
   padding-top: .4rem;
 }
 .event-applicant-row form { margin: 0; }
+.loan-row { padding: .8rem 0; }
+
+/* ── Manage catalog: edit fields + visitor preview side by side ── */
+.library-manage-row {
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 1.5rem;
+  align-items: start;
+}
+.library-manage-edit { display: grid; gap: .5rem; }
+.library-manage-preview .library-card { padding: 1.4rem 1.1rem; }
+.library-manage-preview .library-card:hover { transform: none; }
+@media (max-width: 760px) {
+  .library-manage-row { grid-template-columns: 1fr; }
+}
+.loan-row .user-row-name { margin-bottom: .2rem; }
 
 .cal-cell-clickable { cursor: pointer; transition: background .2s; }
 .cal-cell-clickable:hover { background: rgba(201,162,39,.12); }
@@ -911,3 +957,7 @@ body {
 
 .manage-tab-panel { display: none; }
 .manage-tab-panel.active { display: block; }
+
+/* Temporary password box (Members tab) — room for the close X */
+.password-hint { margin-top: .4rem; }
+.temp-password-box { position: relative; padding-right: 2.5rem; padding-left: 2.5rem; }

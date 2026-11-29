@@ -84,33 +84,60 @@
   });
 })();
 
+/* ── Temporary password box (Members tab): shown once, gone on X, tab switch or leaving the page ─ */
+(function tempPasswordBox() {
+  var box = document.getElementById('temp-password-box');
+  if (!box) return;
+  function removeBox() {
+    if (box && box.parentNode) box.parentNode.removeChild(box);
+    box = null;
+  }
+  var closeBtn = box.querySelector('.js-temp-password-close');
+  if (closeBtn) closeBtn.addEventListener('click', removeBox);
+  document.querySelectorAll('.manage-tab-btn').forEach(function(link) {
+    link.addEventListener('click', removeBox);
+  });
+  // Removing it before the page is left also keeps it out of the back/forward cache.
+  window.addEventListener('pagehide', removeBox);
+})();
+
 /* ── Library search: instant filter as you type; the plain GET form still
    works without JS (submit/Enter reloads with server-side filtering) ─ */
 (function librarySearch() {
-  var input = document.getElementById('library-search');
-  var grid = document.querySelector('#library .card-grid');
-  if (!input || !grid) return;
+  // Live filtering for every search form marked .js-library-filter (public library + manage catalog).
+  // Each filtered element carries data-type / data-genre and contains .card-title / .card-text.
+  document.querySelectorAll('.js-library-filter').forEach(function(form) {
+    var input = form.querySelector('.js-filter-q');
+    var typeSelect = form.querySelector('.js-filter-type');
+    var genreSelect = form.querySelector('.js-filter-genre');
+    var items = document.querySelectorAll(form.getAttribute('data-items'));
+    var noResults = document.getElementById(form.getAttribute('data-no-results'));
+    if (!input || !items.length) return;
 
-  var cards = grid.querySelectorAll('.library-card');
-  var noResults = document.getElementById('library-no-results');
-
-  function filter() {
-    var q = input.value.trim().toLowerCase();
-    var visibleCount = 0;
-    cards.forEach(function(card) {
-      var title = card.querySelector('.card-title');
-      var text = card.querySelector('.card-text');
-      var haystack = ((title ? title.textContent : '') + ' ' + (text ? text.textContent : '')).toLowerCase();
-      var match = q === '' || haystack.indexOf(q) !== -1;
-      card.style.display = match ? '' : 'none';
-      if (match) visibleCount++;
-    });
-    if (noResults) {
-      noResults.style.display = visibleCount === 0 ? '' : 'none';
+    function filter() {
+      var q = input.value.trim().toLowerCase();
+      var type = typeSelect ? typeSelect.value : '';
+      var genre = genreSelect ? genreSelect.value : '';
+      var visibleCount = 0;
+      items.forEach(function(item) {
+        var title = item.querySelector('.card-title');
+        var text = item.querySelector('.card-text');
+        var haystack = ((title ? title.textContent : '') + ' ' + (text ? text.textContent : '')).toLowerCase();
+        var match = (q === '' || haystack.indexOf(q) !== -1)
+          && (type === '' || item.getAttribute('data-type') === type)
+          && (genre === '' || item.getAttribute('data-genre') === genre);
+        item.style.display = match ? '' : 'none';
+        if (match) visibleCount++;
+      });
+      if (noResults) {
+        noResults.style.display = visibleCount === 0 ? '' : 'none';
+      }
     }
-  }
 
-  input.addEventListener('input', filter);
+    input.addEventListener('input', filter);
+    if (typeSelect) typeSelect.addEventListener('change', filter);
+    if (genreSelect) genreSelect.addEventListener('change', filter);
+  });
 })();
 
 /* ── Calendar day click → create-event popup; card/pill click → edit popup ─ */

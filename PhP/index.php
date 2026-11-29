@@ -6,11 +6,19 @@
 
 session_start();
 
+// Events feature switch — set to true to show Events in the navigation and administration again.
+define('EVENTS_ENABLED', false);
+
+// Contact details shown on the home page — PLACEHOLDERS, replace with the real ones.
+define('CONTACT_EMAIL', 'info@example.com');
+define('CONTACT_DISCORD', 'https://discord.gg/XXXXXXX');
+
 require __DIR__ . '/includes/translations.php';
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/events_store.php';
 require __DIR__ . '/includes/library_store.php';
 require __DIR__ . '/includes/signup_store.php';
+require __DIR__ . '/includes/password_reset_store.php';
 require __DIR__ . '/includes/rate_limit.php';
 require __DIR__ . '/includes/render.php';
 
@@ -32,9 +40,11 @@ if (!isset($TXT[$lang])) {
 }
 $t = $TXT[$lang];
 
-$page = $_GET['page'] ?? 'events';
-if (!in_array($page, ['home', 'login', 'manage', 'library', 'events'], true)) {
-    $page = 'events';
+$default_page = 'home';
+$page = $_GET['page'] ?? $default_page;
+if (!in_array($page, ['home', 'login', 'manage', 'library', 'events'], true)
+    || ($page === 'events' && !EVENTS_ENABLED)) {
+    $page = $default_page;
 }
 
 $username = $_SESSION['username'] ?? null;
@@ -49,6 +59,18 @@ $events_page_status = '';
 $signup_error = '';
 $signup_success = '';
 $signup_admin_status = '';
+$reset_request_message = '';
+$reset_request_error = '';
+$reset_admin_status = '';
+$reset_temp_password = null;
+$reset_temp_username = null;
+$change_password_error = '';
+
+// ── Temporary password: until the member picks a new one, only that form works ──
+$must_change_password = $username && !empty($_SESSION['must_change_password']);
+if ($must_change_password && $_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') !== 'change_password') {
+    $_POST['action'] = '';
+}
 
 // ── POST: login ──────────────────────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'login') {
@@ -61,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'login
             reset_attempts($ip);
             $_SESSION['username'] = $_POST['username'];
             $_SESSION['role'] = $attempt_role;
+            $_SESSION['must_change_password'] = user_must_change_password($_POST['username']);
             header('Location: index.php?page=manage');
             exit;
         }
@@ -80,6 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'signu
         $su_password = $_POST['password'] ?? '';
         if ($su_username === '' || $su_password === '') {
             $signup_error = $t['signup_error_missing'];
+        } elseif ($policy_error = password_policy_error($su_password, $su_username)) {
+            $signup_error = sprintf($t[$policy_error], PASSWORD_MIN_LENGTH);
         } else {
             try {
                 add_pending_signup($su_username, $su_password);
@@ -107,7 +132,7 @@ function parse_event_post($t, $lang, $MONTH_ABBR) {
     if (($_POST['library_item_index'] ?? '') !== '') {
         $game_items = load_library_items();
         $game_idx = (int)$_POST['library_item_index'];
-        if (isset($game_items[$game_idx]) && ($game_items[$game_idx]['type'] ?? '') === 'game') {
+        if (isset($game_items[$game_idx]) && is_playable_library_item($game_items[$game_idx])) {
             $game = $game_items[$game_idx]['title'] ?? '';
         }
     }
@@ -213,14 +238,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'confi
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_library_item') {
     if (can_manage_library($role)) {
         $title = trim($_POST['title'] ?? '');
-        $type = ($_POST['type'] ?? '') === 'book' ? 'book' : 'game';
+        $type = normalize_library_type($_POST['type'] ?? '');
+        $genre = normalize_library_genre($_POST['genre'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $link = trim($_POST['link'] ?? '');
         $image = trim($_POST['image'] ?? '');
         if ($title === '' || $description === '') {
             $library_status = $t['library_missing_fields'];
         } else {
-            add_library_item($title, $type, $description, $link, $image);
+            add_library_item($title, $type, $description, $link, $image, $genre);
             $library_status = $t['library_item_added'];
         }
     }
@@ -231,14 +257,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'edit_
     if (can_manage_library($role)) {
         $index = (int)($_POST['item_index'] ?? -1);
         $title = trim($_POST['title'] ?? '');
-        $type = ($_POST['type'] ?? '') === 'book' ? 'book' : 'game';
+        $type = normalize_library_type($_POST['type'] ?? '');
+        $genre = normalize_library_genre($_POST['genre'] ?? '');
         $description = trim($_POST['description'] ?? '');
         $link = trim($_POST['link'] ?? '');
         $image = trim($_POST['image'] ?? '');
         if ($title === '' || $description === '') {
             $library_status = $t['library_missing_fields'];
         } else {
-            update_library_item($index, $title, $type, $description, $link, $image);
+            update_library_item($index, $title, $type, $description, $link, $image, $genre);
             $library_status = $t['library_item_updated'];
         }
     }
@@ -272,6 +299,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'appro
     }
 }
 
+// ── POST: reject a pending library reservation (GM/Admin) ───────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reject_library_reservation') {
+    if (can_manage_library($role)) {
+        $index = (int)($_POST['item_index'] ?? -1);
+        $library_status = reject_library_reservation($index)
+            ? $t['library_reject_success']
+            : $t['library_reject_error'];
+    }
+}
+
 // ── POST: release a library item back to the shelves (GM/Admin) ────────────
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'release_library_item') {
     if (can_manage_library($role)) {
@@ -289,6 +326,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_u
         $new_role = $_POST['new_role'] ?? 'Player';
         if ($new_username === '' || $new_password === '') {
             $adduser_status = $t['add_user_error_missing'];
+        } elseif ($policy_error = password_policy_error($new_password, $new_username)) {
+            $adduser_status = sprintf($t[$policy_error], PASSWORD_MIN_LENGTH);
         } else {
             try {
                 create_user($new_username, $new_password, $new_role);
@@ -309,6 +348,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
         } catch (InvalidArgumentException $e) {
             // silently ignore — unknown user or invalid role
         }
+    }
+}
+
+// ── POST: request a password reset (public — an Admin must approve it) ──────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'request_password_reset') {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    if (is_rate_limited($ip, 'reset')) {
+        $reset_request_error = sprintf($t['reset_request_rate_limited'], seconds_until_retry($ip, 'reset'));
+    } else {
+        record_failed_attempt($ip, 'reset');
+        if (trim($_POST['username'] ?? '') === '') {
+            $reset_request_error = $t['reset_request_error_missing'];
+        } else {
+            // Same message whether or not the username exists — see add_password_reset_request().
+            add_password_reset_request($_POST['username']);
+            $reset_request_message = $t['reset_request_success'];
+        }
+    }
+}
+
+// ── POST: choose a new password after logging in with a temporary one ───────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'change_password' && $username) {
+    $new_password = $_POST['new_password'] ?? '';
+    if ($policy_error = password_policy_error($new_password, $username)) {
+        $change_password_error = sprintf($t[$policy_error], PASSWORD_MIN_LENGTH);
+    } elseif ($new_password !== ($_POST['new_password_confirm'] ?? '')) {
+        $change_password_error = $t['change_password_error_mismatch'];
+    } else {
+        set_user_password($username, $new_password, false);
+        $_SESSION['must_change_password'] = false;
+        $must_change_password = false;
+    }
+}
+
+// ── POST: approve / reject a password reset request (Admin) ─────────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'approve_password_reset') {
+    if (can_manage_users($role)) {
+        $reset_temp_username = $_POST['reset_username'] ?? '';
+        $reset_temp_password = approve_password_reset($reset_temp_username);
+        if ($reset_temp_password === null) {
+            $reset_admin_status = $t['reset_approve_error'];
+        }
+    }
+}
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'reject_password_reset') {
+    if (can_manage_users($role)) {
+        reject_password_reset($_POST['reset_username'] ?? '');
+        $reset_admin_status = $t['reset_rejected_status'];
     }
 }
 
@@ -357,6 +444,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'rejec
             <?= main_nav($t['nav'], $username, $t, $page) ?>
         </nav>
     </header>
+
+<?php if ($must_change_password): ?>
+    <?php include __DIR__ . '/includes/page_change_password.php'; ?>
+<?php endif; ?>
 
 <?php if ($page === 'login'): ?>
     <?php if ($username): ?>

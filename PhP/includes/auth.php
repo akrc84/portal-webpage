@@ -57,6 +57,51 @@ function save_users($users) {
     fclose($fh);
 }
 
+/*
+ * Password policy — applied wherever someone chooses a password (sign-up, Admin "add member",
+ * new password after a reset). Kept deliberately simple so it is easy to explain:
+ * at least 8 characters, at least one letter and one digit, not the same as the username.
+ * Existing passwords are not re-checked; the rule applies the next time one is set.
+ */
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_BYTES = 72; // bcrypt ignores anything past 72 bytes
+
+/** Returns null if $password satisfies the policy, otherwise a translation key describing why not. */
+function password_policy_error($password, $username = '') {
+    if (strlen($password) > PASSWORD_MAX_BYTES) {
+        return 'password_policy_too_long';
+    }
+    if (mb_strlen($password, 'UTF-8') < PASSWORD_MIN_LENGTH
+        || !preg_match('/\p{L}/u', $password)
+        || !preg_match('/\d/', $password)) {
+        return 'password_policy_error';
+    }
+    if ($username !== '' && mb_strtolower($password, 'UTF-8') === mb_strtolower($username, 'UTF-8')) {
+        return 'password_policy_same_as_username';
+    }
+    return null;
+}
+
+/** Sets a new password. $must_change marks it temporary: the member must pick a new one at next login. */
+function set_user_password($username, $password, $must_change = false) {
+    $users = load_users();
+    if (!isset($users[$username])) {
+        return false;
+    }
+    $users[$username]['password_hash'] = password_hash($password, PASSWORD_DEFAULT);
+    if ($must_change) {
+        $users[$username]['must_change_password'] = true;
+    } else {
+        unset($users[$username]['must_change_password']);
+    }
+    save_users($users);
+    return true;
+}
+
+function user_must_change_password($username) {
+    return !empty(load_users()[$username]['must_change_password']);
+}
+
 /** Returns the user's role on success, null on bad username/password. */
 function verify_login($username, $password) {
     if (!$username || !$password) {

@@ -230,6 +230,34 @@ function render_pending_signups_list($signups, $t) {
     return $html . '</div>';
 }
 
+/** Pending password reset requests ($requests: username => ['requested_at' => ...]) with approve / reject. */
+function render_password_reset_requests_list($requests, $t) {
+    if (empty($requests)) {
+        return '<p style="opacity:.7;font-style:italic">' . h($t['reset_requests_empty']) . '</p>';
+    }
+    $html = '<div class="event-manage-list">';
+    foreach ($requests as $req_username => $req) {
+        $html .= '<div class="event-applicant-row">'
+            . '<span class="library-admin-info">' . h(sprintf($t['reset_requested_row'], $req_username, $req['requested_at'] ?? '')) . '</span>'
+            . '<div class="library-admin-actions">'
+            . '<form method="post" action="index.php?page=manage" class="js-confirm" data-confirm="' . h(sprintf($t['reset_approve_confirm'], $req_username)) . '">'
+            . '<input type="hidden" name="action" value="approve_password_reset">'
+            . '<input type="hidden" name="tab" value="users">'
+            . '<input type="hidden" name="reset_username" value="' . h($req_username) . '">'
+            . '<button type="submit" class="btn-secondary">' . h($t['reset_approve_button']) . '</button>'
+            . '</form>'
+            . '<form method="post" action="index.php?page=manage" class="js-confirm" data-confirm="' . h($t['reset_reject_confirm']) . '">'
+            . '<input type="hidden" name="action" value="reject_password_reset">'
+            . '<input type="hidden" name="tab" value="users">'
+            . '<input type="hidden" name="reset_username" value="' . h($req_username) . '">'
+            . '<button type="submit" class="btn-secondary event-delete-btn">' . h($t['reset_reject_button']) . '</button>'
+            . '</form>'
+            . '</div>'
+            . '</div>';
+    }
+    return $html . '</div>';
+}
+
 /** Editable list of dynamic events for GM/Admin — each row can be saved or deleted in place. */
 function render_dynamic_events_manage_list($events, $t, $empty_label, $username, $role) {
     if (empty($events)) {
@@ -262,7 +290,39 @@ function render_dynamic_events_manage_list($events, $t, $empty_label, $username,
  * Public library item card. Reservation/loan details (who, when) are only
  * ever shown to GM/Admin — everyone else sees just the availability status.
  */
-function library_item_card($item, $i, $t, $username, $role) {
+/**
+ * Search form (text + type + genre) shared by the public library and the manage catalog.
+ * $hidden: extra query params to keep (page, tab). $id_prefix: unique per page, used for
+ * element ids. $items_selector: CSS selector of the elements script.js filters live.
+ */
+function render_library_filter_form($t, $filters, $hidden, $id_prefix, $items_selector) {
+    $select_style = 'background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);';
+    $html = '<form method="get" action="index.php" class="library-search-form js-library-filter" role="search"'
+        . ' data-items="' . h($items_selector) . '" data-no-results="' . h($id_prefix) . '-no-results">';
+    foreach ($hidden as $name => $value) {
+        $html .= '<input type="hidden" name="' . h($name) . '" value="' . h($value) . '">';
+    }
+    $html .= '<input type="search" id="' . h($id_prefix) . '-search" name="q" class="rune-input js-filter-q"'
+        . ' value="' . h($filters['q']) . '" placeholder="' . h($t['library_search_placeholder']) . '"'
+        . ' aria-label="' . h($t['library_search_placeholder']) . '">';
+    $html .= '<select name="type" class="rune-select js-filter-type" style="' . $select_style . '" aria-label="' . h($t['library_item_type_label']) . '">'
+        . '<option value="">' . h($t['library_filter_all_types']) . '</option>';
+    foreach ($t['library_types'] as $value => $label) {
+        $html .= '<option value="' . h($value) . '"' . ($filters['type'] === $value ? ' selected' : '') . '>' . h($label) . '</option>';
+    }
+    $html .= '</select>'
+        . '<select name="genre" class="rune-select js-filter-genre" style="' . $select_style . '" aria-label="' . h($t['library_item_genre_label']) . '">'
+        . '<option value="">' . h($t['library_filter_all_genres']) . '</option>';
+    foreach ($t['library_genres'] as $value => $label) {
+        $html .= '<option value="' . h($value) . '"' . ($filters['genre'] === $value ? ' selected' : '') . '>' . h($label) . '</option>';
+    }
+    return $html . '</select>'
+        . '<button type="submit" class="btn-secondary">' . h($t['library_search_button']) . '</button>'
+        . '</form>';
+}
+
+/** $preview = true renders only what visitors see about the item — no loan status, reserve or admin controls. */
+function library_item_card($item, $i, $t, $username, $role, $preview = false) {
     $reserved_by = $item['reserved_by'] ?? null;
     $approved_by = $item['approved_by'] ?? null;
 
@@ -277,24 +337,31 @@ function library_item_card($item, $i, $t, $username, $role) {
         $status_class = 'library-status-borrowed';
     }
 
-    $is_book = ($item['type'] ?? '') === 'book';
-    $type_label = $is_book ? $t['library_type_book'] : $t['library_type_game'];
+    $type = library_item_type($item);
+    $is_book = $type === 'book';
+    $type_label = $t['library_types'][$type];
     $icon = $is_book ? '📖' : '🎲';
 
     $thumb_src = !empty($item['image'])
         ? $item['image']
         : ($is_book ? 'assets/img/library-placeholder-book.svg' : 'assets/img/library-placeholder-game.svg');
 
-    $html = '<article class="feature-card library-card">'
+    $html = '<article class="feature-card library-card" data-type="' . h(library_item_type($item)) . '"'
+        . ' data-genre="' . h(normalize_library_genre($item['genre'] ?? '')) . '">'
         . '<span class="card-icon" role="img" aria-label="' . h($type_label) . '">' . $icon . '</span>';
     $thumb = '<img class="library-thumb" src="' . h($thumb_src) . '" alt="' . h($item['title'] ?? '') . '" width="100" height="100">';
     $html .= !empty($item['link'])
         ? '<a class="library-thumb-link" href="' . h($item['link']) . '" target="_blank" rel="noopener noreferrer">' . $thumb . '</a>'
         : $thumb;
     $html .= '<h3 class="card-title">' . h($item['title'] ?? '') . '</h3>'
-        . '<p class="library-type">' . h($type_label) . '</p>'
-        . '<p class="card-text">' . h($item['description'] ?? '') . '</p>'
-        . '<p class="library-status ' . $status_class . '">' . h($status_label) . '</p>';
+        . '<p class="library-type">' . h($type_label)
+        . (!empty($item['genre']) && isset($t['library_genres'][$item['genre']]) ? ' · ' . h($t['library_genres'][$item['genre']]) : '')
+        . '</p>'
+        . '<p class="card-text">' . h($item['description'] ?? '') . '</p>';
+    if ($preview) {
+        return $html . '</article>';
+    }
+    $html .= '<p class="library-status ' . $status_class . '">' . h($status_label) . '</p>';
 
     if (!$reserved_by) {
         if ($username) {
@@ -347,33 +414,92 @@ function render_library_list($items, $t, $username, $role, $empty_label) {
     return $html . '</div>';
 }
 
-/** Editable catalog list for GM/Admin — title/type/description only, no reservation state. */
-function render_library_manage_list($items, $t, $empty_label) {
+/**
+ * Reservation / loan list for the manage page.
+ * $mode 'reservations' lists pending reservations (approve / reject);
+ * $mode 'loans' lists approved loans (release). Keys of $items are stored item indexes.
+ */
+function render_library_loans_list($items, $mode, $t) {
+    $empty_label = $mode === 'reservations' ? $t['reservations_empty'] : $t['loans_empty'];
     if (empty($items)) {
         return '<p style="opacity:.7;font-style:italic">' . h($empty_label) . '</p>';
     }
     $html = '<div class="event-manage-list">';
     foreach ($items as $i => $item) {
+        $type = library_item_type($item);
+        $html .= '<div class="event-applicant-row loan-row">'
+            . '<div>'
+            . '<p class="user-row-name">' . h($item['title'] ?? '') . '</p>'
+            . '<p class="library-admin-info">' . h($t['library_types'][$type])
+            . ' · ' . h(sprintf($t['library_reserved_by'], $item['reserved_by'] ?? '', $item['reserved_at'] ?? '')) . '</p>';
+        if ($mode === 'loans') {
+            $html .= '<p class="library-admin-info">' . h(sprintf($t['library_approved_by'], $item['approved_by'] ?? '', $item['approved_at'] ?? '')) . '</p>';
+        }
+        $html .= '</div><div class="library-admin-actions" style="margin-top:0;">';
+        if ($mode === 'reservations') {
+            $html .= '<form method="post" action="index.php?page=manage">'
+                . '<input type="hidden" name="action" value="approve_library_item">'
+                . '<input type="hidden" name="tab" value="reservations">'
+                . '<input type="hidden" name="item_index" value="' . h($i) . '">'
+                . '<button type="submit" class="btn-secondary role-save-btn">' . h($t['library_btn_approve']) . '</button>'
+                . '</form>'
+                . '<form method="post" action="index.php?page=manage" class="js-confirm" data-confirm="' . h($t['library_reject_confirm']) . '">'
+                . '<input type="hidden" name="action" value="reject_library_reservation">'
+                . '<input type="hidden" name="tab" value="reservations">'
+                . '<input type="hidden" name="item_index" value="' . h($i) . '">'
+                . '<button type="submit" class="btn-secondary role-save-btn event-delete-btn">' . h($t['library_btn_reject']) . '</button>'
+                . '</form>';
+        } else {
+            $html .= '<form method="post" action="index.php?page=manage" class="js-confirm" data-confirm="' . h($t['library_release_confirm']) . '">'
+                . '<input type="hidden" name="action" value="release_library_item">'
+                . '<input type="hidden" name="tab" value="loans">'
+                . '<input type="hidden" name="item_index" value="' . h($i) . '">'
+                . '<button type="submit" class="btn-secondary role-save-btn event-delete-btn">' . h($t['library_btn_release']) . '</button>'
+                . '</form>';
+        }
+        $html .= '</div></div>';
+    }
+    return $html . '</div>';
+}
+
+/**
+ * Editable catalog list for GM/Admin — no reservation state. Each row shows a preview of the
+ * visitor-facing card. $action_url keeps the current search filters across save/delete.
+ */
+function render_library_manage_list($items, $t, $empty_label, $action_url = 'index.php?page=manage') {
+    if (empty($items)) {
+        return '<p style="opacity:.7;font-style:italic">' . h($empty_label) . '</p>';
+    }
+    $html = '<div class="event-manage-list library-manage-list">';
+    foreach ($items as $i => $item) {
         $edit_form_id = 'library-edit-form-' . $i;
         $delete_form_id = 'library-delete-form-' . $i;
-        $type = ($item['type'] ?? '') === 'book' ? 'book' : 'game';
+        $type = library_item_type($item);
         $type_options = '';
-        foreach (['game' => $t['library_type_game'], 'book' => $t['library_type_book']] as $value => $label) {
+        foreach ($t['library_types'] as $value => $label) {
             $selected = $type === $value ? ' selected' : '';
             $type_options .= '<option value="' . h($value) . '"' . $selected . '>' . h($label) . '</option>';
         }
-        $html .= '<div class="event-manage-row">'
-            . '<form method="post" action="index.php?page=manage" id="' . h($edit_form_id) . '" class="library-edit-fields">'
+        $genre = normalize_library_genre($item['genre'] ?? '');
+        $genre_options = '';
+        foreach ($t['library_genres'] as $value => $label) {
+            $selected = $genre === $value ? ' selected' : '';
+            $genre_options .= '<option value="' . h($value) . '"' . $selected . '>' . h($label) . '</option>';
+        }
+        $html .= '<div class="event-manage-row library-manage-row" data-type="' . h($type) . '" data-genre="' . h($genre) . '">'
+            . '<div class="library-manage-edit">'
+            . '<form method="post" action="' . h($action_url) . '" id="' . h($edit_form_id) . '" class="library-edit-fields">'
             . '<input type="hidden" name="action" value="edit_library_item">'
             . '<input type="hidden" name="tab" value="library">'
             . '<input type="hidden" name="item_index" value="' . h($i) . '">'
             . '<select class="rune-select" name="type" style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">' . $type_options . '</select>'
+            . '<select class="rune-select" name="genre" aria-label="' . h($t['library_item_genre_label']) . '" style="background:rgba(8,20,24,.9);border:1px solid rgba(201,162,39,.4);color:var(--bone);">' . $genre_options . '</select>'
             . '<input class="rune-input" type="text" name="title" value="' . h($item['title'] ?? '') . '">'
             . '<textarea class="rune-textarea" name="description">' . h($item['description'] ?? '') . '</textarea>'
             . '<input class="rune-input library-edit-link" type="url" name="link" placeholder="' . h($t['library_item_link_label']) . '" value="' . h($item['link'] ?? '') . '">'
             . '<input class="rune-input library-edit-link" type="url" name="image" placeholder="' . h($t['library_item_image_label']) . '" value="' . h($item['image'] ?? '') . '">'
             . '</form>'
-            . '<form method="post" action="index.php?page=manage" id="' . h($delete_form_id) . '" class="js-confirm" data-confirm="' . h($t['library_delete_confirm']) . '">'
+            . '<form method="post" action="' . h($action_url) . '" id="' . h($delete_form_id) . '" class="js-confirm" data-confirm="' . h($t['library_delete_confirm']) . '">'
             . '<input type="hidden" name="action" value="delete_library_item">'
             . '<input type="hidden" name="tab" value="library">'
             . '<input type="hidden" name="item_index" value="' . h($i) . '">'
@@ -381,6 +507,11 @@ function render_library_manage_list($items, $t, $empty_label) {
             . '<div class="event-manage-actions">'
             . '<button type="submit" form="' . h($delete_form_id) . '" class="btn-secondary event-delete-btn">' . h($t['library_delete_button']) . '</button>'
             . '<button type="submit" form="' . h($edit_form_id) . '" class="btn-secondary event-save-btn">' . h($t['library_save_button']) . '</button>'
+            . '</div>'
+            . '</div>'
+            . '<div class="library-manage-preview">'
+            . '<span class="rune-label">' . h($t['library_preview_label']) . '</span>'
+            . library_item_card($item, $i, $t, null, null, true)
             . '</div>'
             . '</div>';
     }
@@ -390,7 +521,11 @@ function render_library_manage_list($items, $t, $empty_label) {
 function main_nav($nav_items, $username, $t, $page) {
     $html = '<ul>';
     foreach ($nav_items as [$label, $href]) {
-        $item_page = preg_match('/[?&]page=([a-z]+)/', $href, $m) ? $m[1] : null;
+        // A link without ?page= points to the front page (home).
+        $item_page = preg_match('/[?&]page=([a-z]+)/', $href, $m) ? $m[1] : 'home';
+        if ($item_page === 'events' && !EVENTS_ENABLED) {
+            continue;
+        }
         $attrs = ($item_page !== null && $item_page === $page) ? ' class="active" aria-current="page"' : '';
         $html .= '<li><a href="' . h($href) . '"' . $attrs . '>' . h($label) . '</a></li>';
     }
